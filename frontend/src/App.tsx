@@ -6,11 +6,10 @@ import './App.css'
 
 function App() {
   return (
-    <div>
-      <h1>Careerado MVP</h1>
-      <p>Frontend foundation is running.</p>
+    <div className="text-4xl font-bold">
+      Careerado MVP
     </div>
-  );
+  )
 }
 
 export default App
