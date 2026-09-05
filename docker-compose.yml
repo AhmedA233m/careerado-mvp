@@ -19,10 +19,27 @@ services:
     container_name: careerado-mvp-backend
     ports:
       - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
     depends_on:
       - postgres
     volumes:
       - ./backend:/app
+
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: careerado-mvp-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
 
 
 volumes:
