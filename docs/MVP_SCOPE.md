@@ -73,3 +73,44 @@ The following are intentionally deferred:
 # Development Principle
 
 Build the smallest complete version of Careerado that can be demonstrated to investors and expanded into the full platform.
+
+
+---
+
+# MVP Success Criteria
+
+The MVP is considered successful when:
+
+## Candidate Flow
+
+A job seeker can:
+
+- create an account
+- complete a profile
+- upload a resume
+- discover jobs
+- apply
+- track applications
+
+
+## Employer Flow
+
+An employer can:
+
+- create an account
+- create a company profile
+- publish jobs
+- review applicants
+- update application status
+
+
+## Monetization Flow
+
+An employer can:
+
+- select a subscription plan
+- complete checkout
+- receive an activated subscription
+
+
+The system should demonstrate the complete marketplace loop from job discovery to hiring workflow.
