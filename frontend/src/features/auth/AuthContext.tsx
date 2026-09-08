@@ -1,0 +1,215 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+import {
+  getCurrentUser,
+  login as loginRequest,
+  register as registerRequest,
+} from "./api";
+
+import type {
+  LoginPayload,
+  RegisterPayload,
+  User,
+} from "./types";
+
+import {
+  getToken,
+  removeToken,
+  setToken,
+} from "../../utils/storage";
+
+
+interface AuthContextType {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+
+  login: (
+    payload: LoginPayload,
+  ) => Promise<User>;
+
+  register: (
+    payload: RegisterPayload,
+  ) => Promise<void>;
+
+  logout: () => void;
+}
+
+
+const AuthContext = createContext<
+  AuthContextType | undefined
+>(undefined);
+
+
+interface Props {
+  children: ReactNode;
+}
+
+
+export function AuthProvider({
+  children,
+}: Props) {
+
+  const [user, setUser] =
+    useState<User | null>(null);
+
+
+  const [token, setTokenState] =
+    useState<string | null>(null);
+
+
+
+  useEffect(() => {
+
+    const existingToken =
+      getToken();
+
+
+    if (!existingToken) {
+      return;
+    }
+
+
+    setTokenState(existingToken);
+
+
+    getCurrentUser(existingToken)
+      .then(setUser)
+      .catch(() => {
+
+        removeToken();
+
+        setTokenState(null);
+
+        setUser(null);
+
+      });
+
+  }, []);
+
+
+
+
+  async function login(
+    payload: LoginPayload,
+  ): Promise<User> {
+
+
+    const response =
+      await loginRequest(payload);
+
+
+
+    setToken(
+      response.access_token,
+    );
+
+
+    setTokenState(
+      response.access_token,
+    );
+
+
+
+    const currentUser =
+      await getCurrentUser(
+        response.access_token,
+      );
+
+
+
+    setUser(currentUser);
+
+
+
+    return currentUser;
+  }
+
+
+
+
+
+  async function register(
+    payload: RegisterPayload,
+  ): Promise<void> {
+
+
+    await registerRequest(
+      payload,
+    );
+
+
+    await login({
+      email: payload.email,
+      password: payload.password,
+    });
+
+  }
+
+
+
+
+
+  function logout(): void {
+
+    removeToken();
+
+    setTokenState(null);
+
+    setUser(null);
+
+  }
+
+
+
+
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isAuthenticated: !!user,
+        login,
+        register,
+        logout,
+      }}
+    >
+
+      {children}
+
+    </AuthContext.Provider>
+  );
+
+}
+
+
+
+
+
+export function useAuth() {
+
+  const context =
+    useContext(AuthContext);
+
+
+
+  if (!context) {
+
+    throw new Error(
+      "useAuth must be used inside AuthProvider",
+    );
+
+  }
+
+
+
+  return context;
+
+}
