@@ -1,4 +1,3 @@
-from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import ForeignKey, String, Text
@@ -15,7 +14,7 @@ class Job(Base, TimestampMixin):
         default=uuid4,
     )
 
-    company_id: Mapped[UUID] = mapped_column(
+    company_id: Mapped[int] = mapped_column(
         ForeignKey("companies.id"),
         nullable=False,
         index=True,
