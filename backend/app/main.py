@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.auth import router as auth_router
 from app.routers.profile import router as profile_router
+from app.routers.jobs import router as jobs_router
+from app.routers.applications import router as applications_router
 
 
 app = FastAPI(
@@ -33,6 +35,15 @@ app.include_router(
 app.include_router(
     profile_router,
 )
+
+app.include_router(
+    jobs_router,
+)
+
+app.include_router(
+    applications_router,
+)
+
 
 @app.get("/health")
 def health_check():
