@@ -29,6 +29,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
+  loading: boolean;
 
   login: (
     payload: LoginPayload,
@@ -63,16 +64,22 @@ export function AuthProvider({
   const [token, setTokenState] =
     useState<string | null>(null);
 
-
+  const [loading, setLoading] =
+    useState(true);
+    
 
   useEffect(() => {
 
     const existingToken =
-      getToken();
+        getToken();
 
 
     if (!existingToken) {
-      return;
+
+        setLoading(false);
+
+        return;
+
     }
 
 
@@ -80,8 +87,12 @@ export function AuthProvider({
 
 
     getCurrentUser(existingToken)
-      .then(setUser)
-      .catch(() => {
+        .then((currentUser) => {
+
+        setUser(currentUser);
+
+        })
+        .catch(() => {
 
         removeToken();
 
@@ -89,9 +100,15 @@ export function AuthProvider({
 
         setUser(null);
 
-      });
+        })
+        .finally(() => {
 
-  }, []);
+        setLoading(false);
+
+        });
+
+
+    }, []);
 
 
 
@@ -179,6 +196,7 @@ export function AuthProvider({
         login,
         register,
         logout,
+        loading,
       }}
     >
 

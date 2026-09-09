@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import { useAuth } from "../../features/auth/AuthContext";
 
@@ -27,9 +27,58 @@ export default function Navbar() {
 
     <nav className="w-full border-b p-4 flex justify-between items-center">
 
-      <h2 className="font-bold text-xl">
-        Careerado
-      </h2>
+      <div className="flex items-center gap-8">
+
+        <Link
+          to="/candidate/dashboard"
+          className="font-bold text-xl"
+        >
+          Careerado
+        </Link>
+
+
+        {user?.role === "candidate" && (
+
+          <div className="flex gap-4">
+
+            <Link to="/candidate/dashboard">
+              Dashboard
+            </Link>
+
+
+            <Link to="/jobs">
+              Jobs
+            </Link>
+
+
+            <Link to="/candidate/applications">
+              Applications
+            </Link>
+
+
+            <Link to="/candidate/profile">
+              Profile
+            </Link>
+
+          </div>
+
+        )}
+
+
+        {user?.role === "employer" && (
+
+          <div className="flex gap-4">
+
+            <Link to="/employer/dashboard">
+              Dashboard
+            </Link>
+
+          </div>
+
+        )}
+
+      </div>
+
 
 
       <div className="flex items-center gap-4">

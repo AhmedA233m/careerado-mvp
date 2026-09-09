@@ -25,8 +25,17 @@ export default function ProtectedRoute({
   const {
     user,
     isAuthenticated,
+    loading,
   } = useAuth();
 
+  
+  if (loading) {
+    return (
+        <p>
+        Loading...
+        </p>
+    );
+    }
 
   if (!isAuthenticated || !user) {
     return (
