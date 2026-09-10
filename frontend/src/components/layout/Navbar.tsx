@@ -73,6 +73,14 @@ export default function Navbar() {
               Dashboard
             </Link>
 
+            <Link to="/employer/company">
+              Company
+            </Link>
+
+            <Link to="/employer/jobs">
+              Jobs
+            </Link>
+
           </div>
 
         )}

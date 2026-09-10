@@ -19,6 +19,9 @@ import CandidateProfile from "./pages/CandidateProfile";
 import Jobs from "./pages/Jobs";
 import JobDetails from "./pages/JobDetails";
 import CandidateApplications from "./pages/CandidateApplications";
+import CompanyProfile from "./pages/CompanyProfile";
+import EmployerJobs from "./pages/EmployerJobs";
+import EmployerJobForm from "./pages/EmployerJobForm";
 
 
 import ProtectedRoute from "./features/auth/components/ProtectedRoute";
@@ -99,6 +102,46 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
+
+      <Route
+        path="/employer/company"
+        element={
+          <ProtectedRoute role="employer">
+            <CompanyProfile />
+          </ProtectedRoute>
+        }
+      />
+
+
+      <Route
+        path="/employer/jobs"
+        element={
+          <ProtectedRoute role="employer">
+            <EmployerJobs />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/employer/jobs/create"
+        element={
+          <ProtectedRoute role="employer">
+            <EmployerJobForm />
+          </ProtectedRoute>
+        }
+      />
+
+
+      <Route
+        path="/employer/jobs/:id/edit"
+        element={
+          <ProtectedRoute role="employer">
+            <EmployerJobForm />
+          </ProtectedRoute>
+        }
+      />
+
 
 
     </Routes>

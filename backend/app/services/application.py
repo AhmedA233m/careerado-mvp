@@ -6,6 +6,7 @@ from app.models.application import Application
 from app.models.candidate_profile import CandidateProfile
 from app.models.company import Company
 from app.models.job import Job
+from app.models.user import User
 
 
 def get_candidate_profile_by_user_id(
@@ -87,3 +88,120 @@ def get_candidate_applications(
         }
         for application in applications
     ]
+
+
+def get_employer_applications(
+    db: Session,
+    company_id: int,
+):
+    applications = (
+        db.query(Application)
+        .join(Job)
+        .join(CandidateProfile)
+        .join(User)
+        .filter(
+            Job.company_id == company_id
+        )
+        .order_by(
+            Application.created_at.desc()
+        )
+        .all()
+    )
+
+
+    return [
+        {
+            "id": application.id,
+
+            "job_id": application.job.id,
+
+            "job_title": application.job.title,
+
+            "candidate_profile_id": (
+                application.candidate_profile.id
+            ),
+
+            "candidate_name": (
+                application.candidate_profile.user.name
+            ),
+
+            "candidate_email": (
+                application.candidate_profile.user.email
+            ),
+
+            "cover_letter": application.cover_letter,
+
+            "status": application.status,
+
+            "created_at": application.created_at,
+        }
+
+        for application in applications
+    ]
+
+
+
+def get_employer_application_by_id(
+    db: Session,
+    company_id: int,
+    application_id: UUID,
+):
+    application = (
+        db.query(Application)
+        .join(Job)
+        .join(CandidateProfile)
+        .join(User)
+        .filter(
+            Application.id == application_id,
+            Job.company_id == company_id,
+        )
+        .first()
+    )
+
+
+    if not application:
+        return None
+
+
+    return {
+        "id": application.id,
+
+        "job_id": application.job.id,
+
+        "job_title": application.job.title,
+
+        "candidate_profile_id": (
+            application.candidate_profile.id
+        ),
+
+        "candidate_name": (
+            application.candidate_profile.user.name
+        ),
+
+        "candidate_email": (
+            application.candidate_profile.user.email
+        ),
+
+        "cover_letter": application.cover_letter,
+
+        "status": application.status,
+
+        "created_at": application.created_at,
+    }
+
+
+
+def update_application_status(
+    db: Session,
+    application: Application,
+    status: str,
+):
+    application.status = status
+
+
+    db.commit()
+
+    db.refresh(application)
+
+
+    return application

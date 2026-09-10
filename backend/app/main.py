@@ -5,6 +5,8 @@ from app.routers.auth import router as auth_router
 from app.routers.profile import router as profile_router
 from app.routers.jobs import router as jobs_router
 from app.routers.applications import router as applications_router
+from app.routers.company import router as company_router
+from app.routers.employer_jobs import router as employer_jobs_router
 
 
 app = FastAPI(
@@ -42,6 +44,14 @@ app.include_router(
 
 app.include_router(
     applications_router,
+)
+
+app.include_router(
+    company_router,
+)
+
+app.include_router(
+    employer_jobs_router
 )
 
 

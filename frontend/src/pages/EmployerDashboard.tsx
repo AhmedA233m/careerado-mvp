@@ -1,5 +1,3 @@
-import Navbar from "../components/layout/Navbar";
-
 import { useAuth } from "../features/auth/AuthContext";
 
 
@@ -11,9 +9,6 @@ export default function EmployerDashboard() {
   return (
 
     <>
-
-      <Navbar />
-
 
       <main className="min-h-screen flex items-center justify-center">
 

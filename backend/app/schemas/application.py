@@ -31,3 +31,29 @@ class CandidateApplicationResponse(BaseModel):
     cover_letter: str | None = None
     status: str
     created_at: datetime
+
+
+class EmployerApplicationResponse(BaseModel):
+    id: UUID
+
+    job_id: UUID
+    job_title: str
+
+    candidate_profile_id: int
+
+    candidate_name: str
+    candidate_email: str
+
+    cover_letter: str | None = None
+
+    status: str
+
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+
+class ApplicationStatusUpdate(BaseModel):
+    status: str
