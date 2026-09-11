@@ -81,6 +81,10 @@ export default function Navbar() {
               Jobs
             </Link>
 
+            <Link to="/employer/applications">
+              Applications
+            </Link>
+
           </div>
 
         )}

@@ -194,9 +194,57 @@ def get_employer_application_by_id(
 def update_application_status(
     db: Session,
     application: Application,
-    status: str,
+    new_status: str,
 ):
-    application.status = status
+
+    allowed_statuses = {
+        "reviewing",
+        "accepted",
+        "rejected",
+    }
+
+
+    if new_status not in allowed_statuses:
+        raise ValueError(
+            "Invalid application status"
+        )
+
+
+    current_status = application.status
+
+
+
+    allowed_transitions = {
+
+        "submitted": [
+            "reviewing",
+        ],
+
+        "reviewing": [
+            "accepted",
+            "rejected",
+        ],
+
+        "accepted": [],
+
+        "rejected": [],
+
+    }
+
+
+
+    if new_status not in allowed_transitions.get(
+        current_status,
+        [],
+    ):
+
+        raise ValueError(
+            f"Cannot move application from {current_status} to {new_status}"
+        )
+
+
+
+    application.status = new_status
 
 
     db.commit()

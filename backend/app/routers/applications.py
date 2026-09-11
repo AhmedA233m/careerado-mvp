@@ -325,8 +325,18 @@ def change_application_status(
 
 
 
-    return update_application_status(
-        db,
-        application,
-        data.status,
-    )
+    try:
+
+        return update_application_status(
+            db,
+            application,
+            data.status,
+        )
+
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
