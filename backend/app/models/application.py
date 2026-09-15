@@ -38,16 +38,37 @@ class Application(Base, TimestampMixin):
         nullable=True,
     )
 
+
+    # -------------------------------------------------
+    # Application-specific resume snapshot
+    #
+    # This is the resume submitted for this application.
+    # It is independent from candidate profile resume.
+    # -------------------------------------------------
+
+    resume_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+    resume_key: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+
     status: Mapped[str] = mapped_column(
         String(50),
         default="submitted",
         nullable=False,
     )
 
+
     candidate_profile = relationship(
         "CandidateProfile",
         back_populates="applications",
     )
+
 
     job = relationship(
         "Job",

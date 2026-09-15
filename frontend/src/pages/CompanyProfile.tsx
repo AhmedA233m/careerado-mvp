@@ -9,6 +9,10 @@ import {
 } from "../features/companies/api";
 import type { Company } from "../features/companies/types";
 
+import {
+  getErrorMessage,
+} from "../utils/error";
+
 
 export default function CompanyProfile() {
   const { token } = useAuth();
@@ -23,29 +27,55 @@ export default function CompanyProfile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
 
   useEffect(() => {
-    if (!token) {
-      return;
-    }
 
-    getCompany(token)
-      .then((data) => {
-        setCompany(data);
+      async function loadCompany() {
 
-        setName(data.name);
-        setDescription(data.description ?? "");
-        setIndustry(data.industry ?? "");
-        setLocation(data.location ?? "");
-      })
-      .catch(() => {
-        setCompany(null);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, [token]);
+        if (!token) {
+          return;
+        }
+
+
+        try {
+
+          const data =
+            await getCompany(token);
+
+
+          setCompany(data);
+
+          setName(data.name);
+          setDescription(data.description ?? "");
+          setIndustry(data.industry ?? "");
+          setLocation(data.location ?? "");
+
+
+        } catch (error) {
+
+
+          setError(
+            getErrorMessage(error),
+          );
+
+
+        } finally {
+
+
+          setLoading(false);
+
+
+        }
+
+      }
+
+
+      loadCompany();
+
+
+    }, [token]);
 
 
   async function handleSubmit(event: FormEvent) {
@@ -80,7 +110,7 @@ export default function CompanyProfile() {
     } catch (error) {
       setMessage(
         error instanceof Error
-          ? error.message
+          ? getErrorMessage(error)
           : "Unable to save company."
       );
     } finally {
@@ -112,6 +142,13 @@ export default function CompanyProfile() {
             : "Create your company profile before posting jobs."}
         </p>
 
+        {
+          error && (
+            <p className="text-sm">
+              {error}
+            </p>
+          )
+        }
 
         <form
           onSubmit={handleSubmit}

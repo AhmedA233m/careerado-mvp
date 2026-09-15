@@ -19,6 +19,16 @@ class Settings(BaseSettings):
 
     VITE_API_URL: str | None = None
 
+    R2_ACCESS_KEY: str | None = None
+
+    R2_SECRET_KEY: str | None = None
+
+    R2_BUCKET_NAME: str | None = None
+
+    R2_ENDPOINT_URL: str | None = None
+
+    R2_PUBLIC_URL: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         extra="ignore",

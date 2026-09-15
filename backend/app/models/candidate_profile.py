@@ -38,6 +38,16 @@ class CandidateProfile(Base):
         nullable=True,
     )
 
+    resume_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+    resume_key: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow,
@@ -60,4 +70,31 @@ class CandidateProfile(Base):
     applications = relationship(
         "Application",
         back_populates="candidate_profile",
+    )
+
+    skills = relationship(
+        "CandidateSkill",
+        back_populates="candidate_profile",
+        cascade="all, delete-orphan",
+    )
+
+
+    education = relationship(
+        "Education",
+        back_populates="candidate_profile",
+        cascade="all, delete-orphan",
+    )
+
+
+    work_experience = relationship(
+        "WorkExperience",
+        back_populates="candidate_profile",
+        cascade="all, delete-orphan",
+    )
+
+
+    certifications = relationship(
+        "Certification",
+        back_populates="candidate_profile",
+        cascade="all, delete-orphan",
     )

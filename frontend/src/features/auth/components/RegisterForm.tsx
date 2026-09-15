@@ -13,6 +13,10 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+import {
+  getErrorMessage,
+} from "../../../utils/error";
+
 
 export default function RegisterForm() {
   const { register } = useAuth();
@@ -65,14 +69,11 @@ export default function RegisterForm() {
     }
 
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError(
-          "Registration failed",
-        );
-      }
 
+      setError(
+        getErrorMessage(err),
+      );
+      
     } finally {
       setLoading(false);
     }

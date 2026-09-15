@@ -30,6 +30,9 @@ class CandidateProfileResponse(BaseModel):
     location: str | None = None
     profile_image: str | None = None
 
+    resume_url: str | None = None
+    resume_key: str | None = None
+
     created_at: datetime
     updated_at: datetime
 

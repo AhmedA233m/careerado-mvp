@@ -3,8 +3,11 @@ import type {
 } from "./types";
 
 
-const API_URL =
-  import.meta.env.VITE_API_URL;
+import {
+  apiRequest,
+} from "../../services/api";
+
+
 
 
 
@@ -13,30 +16,16 @@ export async function getEmployerApplications(
 ): Promise<EmployerApplication[]> {
 
 
-  const response =
-    await fetch(
-      `${API_URL}/employer/applications`,
-      {
-        headers: {
-          Authorization:
-            `Bearer ${token}`,
-        },
-      },
-    );
-
-
-  if (!response.ok) {
-
-    throw new Error(
-      "Failed to fetch applications",
-    );
-
-  }
-
-
-  return response.json();
+  return apiRequest<EmployerApplication[]>(
+    "/employer/applications",
+    {
+      token,
+    },
+  );
 
 }
+
+
 
 
 
@@ -49,30 +38,16 @@ export async function getEmployerApplicationById(
 ): Promise<EmployerApplication> {
 
 
-  const response =
-    await fetch(
-      `${API_URL}/employer/applications/${id}`,
-      {
-        headers: {
-          Authorization:
-            `Bearer ${token}`,
-        },
-      },
-    );
-
-
-  if (!response.ok) {
-
-    throw new Error(
-      "Failed to fetch application",
-    );
-
-  }
-
-
-  return response.json();
+  return apiRequest<EmployerApplication>(
+    `/employer/applications/${id}`,
+    {
+      token,
+    },
+  );
 
 }
+
+
 
 
 
@@ -83,43 +58,21 @@ export async function updateApplicationStatus(
   token: string,
   id: string,
   status: string,
-) {
+): Promise<EmployerApplication> {
 
 
-  const response =
-    await fetch(
-      `${API_URL}/employer/applications/${id}/status`,
-      {
-        method: "PATCH",
+  return apiRequest<EmployerApplication>(
+    `/employer/applications/${id}/status`,
+    {
+      method: "PATCH",
 
-        headers: {
+      token,
 
-          "Content-Type":
-            "application/json",
-
-          Authorization:
-            `Bearer ${token}`,
-        },
-
-
-        body: JSON.stringify({
-          status,
-        }),
-
+      body: {
+        status,
       },
-    );
 
-
-
-  if (!response.ok) {
-
-    throw new Error(
-      "Failed to update status",
-    );
-
-  }
-
-
-  return response.json();
+    },
+  );
 
 }

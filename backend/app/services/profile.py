@@ -8,6 +8,11 @@ from app.schemas.profile import (
     CandidateProfileUpdate,
 )
 
+from app.services.storage import (
+    upload_file,
+    delete_file,
+)
+
 
 def get_candidate_profile(
     db: Session,
@@ -59,5 +64,40 @@ def update_candidate_profile(
 
     db.commit()
     db.refresh(profile)
+
+    return profile
+
+def upload_candidate_resume(
+    db: Session,
+    profile: CandidateProfile,
+    file,
+    user_id,
+):
+
+    old_resume_key = profile.resume_key
+
+
+    uploaded = upload_file(
+        file,
+        folder=f"candidates/{user_id}/resumes",
+    )
+
+
+    profile.resume_url = uploaded["url"]
+
+    profile.resume_key = uploaded["key"]
+
+
+    db.commit()
+
+    db.refresh(profile)
+
+
+
+    if old_resume_key:
+        delete_file(
+            old_resume_key,
+        )
+
 
     return profile

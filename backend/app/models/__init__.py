@@ -7,6 +7,10 @@ from app.models.subscription_plan import SubscriptionPlan
 from app.models.plan_feature import PlanFeature
 from app.models.subscription import Subscription
 from app.models.payment import Payment
+from app.models.candidate_skill import CandidateSkill
+from app.models.education import Education
+from app.models.work_experience import WorkExperience
+from app.models.certification import Certification
 
 
 __all__ = [
@@ -19,4 +23,8 @@ __all__ = [
     "PlanFeature",
     "Subscription",
     "Payment",
+    "CandidateSkill",
+    "Education",
+    "WorkExperience",
+    "Certification",
 ]

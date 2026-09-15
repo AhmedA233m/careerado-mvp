@@ -9,6 +9,10 @@ import {
 
 import { useAuth } from "../AuthContext";
 
+import {
+  getErrorMessage,
+} from "../../../utils/error";
+
 
 export default function LoginForm() {
   const { login } = useAuth();
@@ -59,16 +63,10 @@ export default function LoginForm() {
 
 
     } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-
-      } else {
-        setError(
-          "Login failed",
-        );
-      }
-
+      
+      setError(
+        getErrorMessage(err),
+      );
 
     } finally {
       setLoading(false);

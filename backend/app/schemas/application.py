@@ -9,12 +9,21 @@ class ApplicationCreate(BaseModel):
 
 
 class ApplicationResponse(BaseModel):
+
     id: UUID
+
     candidate_profile_id: int
+
     job_id: UUID
+
+    resume_url: str | None = None
+
     cover_letter: str | None = None
+
     status: str
+
     created_at: datetime
+
     updated_at: datetime
 
     class Config:
@@ -22,14 +31,25 @@ class ApplicationResponse(BaseModel):
 
 
 class CandidateApplicationResponse(BaseModel):
+
     id: UUID
+
     job_id: UUID
+
     job_title: str
+
     company_name: str
+
     location: str | None = None
+
     employment_type: str
+
+    resume_url: str | None = None
+
     cover_letter: str | None = None
+
     status: str
+
     created_at: datetime
 
 
@@ -44,11 +64,27 @@ class EmployerApplicationResponse(BaseModel):
     candidate_name: str
     candidate_email: str
 
+    resume_url: str | None = None
+
     cover_letter: str | None = None
 
     status: str
 
     created_at: datetime
+
+    candidate_headline: str | None = None
+
+    candidate_bio: str | None = None
+
+    candidate_location: str | None = None
+
+    skills: list[str] = []
+
+    education: list[dict] = []
+
+    work_experience: list[dict] = []
+
+    certifications: list[dict] = []
 
     class Config:
         from_attributes = True

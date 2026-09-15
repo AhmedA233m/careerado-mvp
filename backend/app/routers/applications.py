@@ -1,6 +1,13 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    UploadFile,
+    File,
+    Form,
+)
 from sqlalchemy.orm import Session
 
 
@@ -42,6 +49,8 @@ from app.services.job import (
     get_published_job_model,
 )
 
+from app.services.storage import upload_file
+
 
 
 
@@ -77,8 +86,13 @@ def get_company_by_owner(
 )
 def apply_to_job(
     job_id: UUID,
-    data: ApplicationCreate,
+
+    cover_letter: str | None = Form(None),
+
+    resume: UploadFile = File(...),
+
     current_user: User = Depends(require_candidate),
+
     db: Session = Depends(get_db),
 ):
 
@@ -125,11 +139,51 @@ def apply_to_job(
 
 
 
+    allowed_types = {
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    }
+
+
+    if resume.content_type not in allowed_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF, DOC, and DOCX files are allowed",
+        )
+
+
+
+    resume.file.seek(0, 2)
+
+    file_size = resume.file.tell()
+
+    resume.file.seek(0)
+
+
+
+    if file_size > 5 * 1024 * 1024:
+        raise HTTPException(
+            status_code=400,
+            detail="Resume must be smaller than 5MB",
+        )
+
+
+
+    uploaded = upload_file(
+        resume,
+        folder=f"applications/{current_user.id}/resumes",
+    )
+
+
+
     return create_application(
         db,
         candidate_profile,
         job,
-        data.cover_letter,
+        cover_letter,
+        uploaded["url"],
+        uploaded["key"],
     )
 
 

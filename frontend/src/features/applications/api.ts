@@ -1,25 +1,45 @@
 import type {
   Application,
-  ApplicationPayload,
 } from "./types";
+
 
 import {
   apiRequest,
 } from "../../services/api";
 
 
+
 export async function applyToJob(
   token: string,
   jobId: string,
-  payload: ApplicationPayload,
+  coverLetter: string,
+  resume: File,
 ) {
+
+
+  const formData =
+    new FormData();
+
+
+  formData.append(
+    "cover_letter",
+    coverLetter,
+  );
+
+
+  formData.append(
+    "resume",
+    resume,
+  );
+
+
 
   return apiRequest<Application>(
     `/jobs/${jobId}/apply`,
     {
       method: "POST",
       token,
-      body: payload,
+      body: formData,
     },
   );
 
@@ -27,9 +47,12 @@ export async function applyToJob(
 
 
 
+
+
 export async function getMyApplications(
   token: string,
 ): Promise<Application[]> {
+
 
   return apiRequest<Application[]>(
     "/candidate/applications",

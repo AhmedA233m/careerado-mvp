@@ -1,4 +1,5 @@
 export interface Application {
+
   id: string;
 
   job_id: string;
@@ -11,14 +12,24 @@ export interface Application {
 
   employment_type: string;
 
+  resume_url: string | null;
+
   cover_letter: string | null;
 
-  status: string;
+  status:
+    | "submitted"
+    | "reviewing"
+    | "accepted"
+    | "rejected";
 
   created_at: string;
+
 }
 
 
+
 export interface ApplicationPayload {
+
   cover_letter?: string;
+
 }

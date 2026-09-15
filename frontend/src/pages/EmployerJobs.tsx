@@ -28,6 +28,13 @@ import type {
 import ConfirmModal from "../components/ui/ConfirmModal";
 
 
+import {
+  getErrorMessage,
+} from "../utils/error";
+
+
+
+
 
 export default function EmployerJobs() {
 
@@ -38,10 +45,12 @@ export default function EmployerJobs() {
 
 
 
+
   const [
     jobs,
     setJobs,
   ] = useState<EmployerJob[]>([]);
+
 
 
 
@@ -52,10 +61,20 @@ export default function EmployerJobs() {
 
 
 
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+
+
+
   const [
     jobToClose,
     setJobToClose,
   ] = useState<string | null>(null);
+
 
 
 
@@ -68,25 +87,47 @@ export default function EmployerJobs() {
 
 
 
+
+
   async function loadJobs() {
+
 
     if (!token) {
       return;
     }
 
 
-    const data =
-      await getEmployerJobs(
-        token,
+    try {
+
+
+      const data =
+        await getEmployerJobs(
+          token,
+        );
+
+
+      setJobs(data);
+
+
+    } catch(error) {
+
+
+      setError(
+        getErrorMessage(error),
       );
 
 
-    setJobs(data);
+    } finally {
 
 
-    setLoading(false);
+      setLoading(false);
+
+
+    }
 
   }
+
+
 
 
 
@@ -106,19 +147,23 @@ export default function EmployerJobs() {
 
 
 
+
   async function handlePublish(
     id: string,
   ) {
+
 
     if (!token) {
       return;
     }
 
 
+
     await publishEmployerJob(
       token,
       id,
     );
+
 
 
     await loadJobs();
@@ -136,9 +181,11 @@ export default function EmployerJobs() {
     id: string,
   ) {
 
+
     if (!token) {
       return;
     }
+
 
 
     await closeEmployerJob(
@@ -147,9 +194,12 @@ export default function EmployerJobs() {
     );
 
 
+
     await loadJobs();
 
   }
+
+
 
 
 
@@ -201,6 +251,22 @@ export default function EmployerJobs() {
 
 
 
+        {
+          error && (
+
+            <div className="border p-3 rounded mb-6">
+
+              {error}
+
+            </div>
+
+          )
+        }
+
+
+
+
+
         <div className="flex justify-between items-center">
 
 
@@ -222,6 +288,7 @@ export default function EmployerJobs() {
 
 
         </div>
+
 
 
 
@@ -272,11 +339,7 @@ export default function EmployerJobs() {
 
 
 
-
                 <div className="mt-4 flex gap-3">
-
-
-
 
 
 
@@ -286,9 +349,6 @@ export default function EmployerJobs() {
                   >
                     Edit
                   </Link>
-
-
-
 
 
 
@@ -305,9 +365,7 @@ export default function EmployerJobs() {
                       <button
                         className="border px-3 py-1 rounded"
                         onClick={() =>
-                          setJobToPublish(
-                            job.id,
-                          )
+                          setJobToPublish(job.id)
                         }
                       >
 
@@ -329,8 +387,6 @@ export default function EmployerJobs() {
 
 
 
-
-
                   {
                     job.status === "published" && (
 
@@ -338,9 +394,7 @@ export default function EmployerJobs() {
                       <button
                         className="border px-3 py-1 rounded"
                         onClick={() =>
-                          setJobToClose(
-                            job.id,
-                          )
+                          setJobToClose(job.id)
                         }
                       >
 
@@ -351,9 +405,6 @@ export default function EmployerJobs() {
 
                     )
                   }
-
-
-
 
 
 
@@ -372,9 +423,6 @@ export default function EmployerJobs() {
 
 
 
-
-
-
         </div>
 
 
@@ -383,6 +431,7 @@ export default function EmployerJobs() {
 
 
       </div>
+
 
 
 
@@ -428,18 +477,15 @@ export default function EmployerJobs() {
 
 
 
-                setJobToClose(
-                  null,
-                );
+                setJobToClose(null);
 
 
 
-              } catch (error) {
+              } catch(error) {
 
 
-                console.error(
-                  "Failed to close job",
-                  error,
+                setError(
+                  getErrorMessage(error),
                 );
 
 
@@ -456,6 +502,7 @@ export default function EmployerJobs() {
 
         )
       }
+
 
 
 
@@ -496,9 +543,12 @@ export default function EmployerJobs() {
 
 
 
+
             onCancel={() =>
               setJobToPublish(null)
             }
+
+
 
 
 
@@ -516,18 +566,15 @@ export default function EmployerJobs() {
 
 
 
-                setJobToPublish(
-                  null,
-                );
+                setJobToPublish(null);
 
 
 
-              } catch (error) {
+              } catch(error) {
 
 
-                console.error(
-                  "Failed to publish job",
-                  error,
+                setError(
+                  getErrorMessage(error),
                 );
 
 

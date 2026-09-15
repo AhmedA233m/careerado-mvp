@@ -19,6 +19,12 @@ import type {
 } from "../features/employerDashboard/types";
 
 
+import {
+  getErrorMessage,
+} from "../utils/error";
+
+
+
 
 
 export default function EmployerDashboard() {
@@ -48,6 +54,15 @@ export default function EmployerDashboard() {
 
 
 
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+
+
+
+
 
 
   async function loadDashboard() {
@@ -58,17 +73,37 @@ export default function EmployerDashboard() {
     }
 
 
-    const data =
-      await getEmployerDashboard(
-        token,
+
+    try {
+
+
+      const data =
+        await getEmployerDashboard(
+          token,
+        );
+
+
+      setDashboard(data);
+
+
+    } catch (error) {
+
+
+      setError(
+        getErrorMessage(error),
       );
 
 
-    setDashboard(data);
+    } finally {
 
-    setLoading(false);
+
+      setLoading(false);
+
+
+    }
 
   }
+
 
 
 
@@ -80,6 +115,7 @@ export default function EmployerDashboard() {
     loadDashboard();
 
   }, [token]);
+
 
 
 
@@ -109,6 +145,27 @@ export default function EmployerDashboard() {
 
 
 
+  if (error) {
+
+    return (
+
+      <main className="min-h-screen p-8">
+
+        <p>
+          {error}
+        </p>
+
+      </main>
+
+    );
+
+  }
+
+
+
+
+
+
 
   if (!dashboard) {
 
@@ -117,7 +174,7 @@ export default function EmployerDashboard() {
       <main className="min-h-screen p-8">
 
         <p>
-          Failed to load dashboard
+          Dashboard unavailable
         </p>
 
       </main>
@@ -160,7 +217,6 @@ export default function EmployerDashboard() {
           {user?.name}
 
         </p>
-
 
 
 
@@ -223,7 +279,6 @@ export default function EmployerDashboard() {
 
 
         </section>
-
 
 
 
@@ -328,7 +383,6 @@ export default function EmployerDashboard() {
 
 
 
-
         <section className="mt-10">
 
 
@@ -355,6 +409,7 @@ export default function EmployerDashboard() {
 
               )
             }
+
 
 
 
