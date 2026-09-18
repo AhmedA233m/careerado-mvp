@@ -20,6 +20,16 @@ import type {
 
 
 import {
+  getCurrentSubscription,
+} from "../features/subscriptions/api";
+
+
+import type {
+  CurrentSubscription,
+} from "../features/subscriptions/types";
+
+
+import {
   getErrorMessage,
 } from "../utils/error";
 
@@ -42,6 +52,15 @@ export default function EmployerDashboard() {
     dashboard,
     setDashboard,
   ] = useState<EmployerDashboard | null>(
+    null,
+  );
+
+
+
+  const [
+    subscription,
+    setSubscription,
+  ] = useState<CurrentSubscription | null>(
     null,
   );
 
@@ -78,12 +97,24 @@ export default function EmployerDashboard() {
 
 
       const data =
-        await getEmployerDashboard(
-          token,
-        );
+      await getEmployerDashboard(
+        token,
+      );
 
 
-      setDashboard(data);
+    setDashboard(data);
+
+
+
+    const currentSubscription =
+      await getCurrentSubscription(
+        token,
+      );
+
+
+    setSubscription(
+      currentSubscription,
+    );
 
 
     } catch (error) {
@@ -217,6 +248,154 @@ export default function EmployerDashboard() {
           {user?.name}
 
         </p>
+
+
+
+        <section className="mt-8">
+
+
+          <div className="border rounded p-5">
+
+
+            <h2 className="text-xl font-bold">
+              Subscription
+            </h2>
+
+
+
+            {
+              subscription ? (
+
+                <div className="mt-4 space-y-2">
+
+
+                  <p>
+                    Plan:
+                    {" "}
+                    <strong>
+                      {subscription.plan.name}
+                    </strong>
+                  </p>
+
+
+
+                  <p>
+                    Status:
+                    {" "}
+                    {subscription.status}
+                  </p>
+
+
+
+                  <p>
+                    Renewal Date:
+                    {" "}
+                    {
+                      subscription.expires_at
+                        ? new Date(
+                            subscription.expires_at,
+                          ).toLocaleDateString()
+                        : "N/A"
+                    }
+                  </p>
+
+
+
+                  <div>
+
+                    <p className="font-bold">
+                      Features:
+                    </p>
+
+
+
+                    {
+                      subscription.plan.features.map(
+                        (
+                          feature,
+                          index,
+                        ) => (
+
+                          <div key={index}>
+
+                            <p>
+                              Active Jobs:
+                              {" "}
+                              {
+                                feature.job_limit === -1
+                                  ? "Unlimited"
+                                  : feature.job_limit
+                              }
+                            </p>
+
+
+                            <p>
+                              Featured Jobs:
+                              {" "}
+                              {
+                                feature.featured_jobs
+                                  ? "Enabled"
+                                  : "Disabled"
+                              }
+                            </p>
+
+
+
+                            <p>
+                              Analytics:
+                              {" "}
+                              {
+                                feature.analytics
+                                  ? "Enabled"
+                                  : "Disabled"
+                              }
+                            </p>
+
+
+                          </div>
+
+                        ),
+                      )
+                    }
+
+
+                  </div>
+
+
+
+                </div>
+
+
+              ) : (
+
+
+                <div className="mt-4">
+
+                  <p>
+                    No active subscription.
+                  </p>
+
+
+                  <a
+                    href="/pricing"
+                    className="underline"
+                  >
+                    View Plans
+                  </a>
+
+
+                </div>
+
+
+              )
+
+            }
+
+
+          </div>
+
+
+        </section>
 
 
 

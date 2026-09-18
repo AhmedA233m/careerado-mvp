@@ -24,6 +24,10 @@ import EmployerJobs from "./pages/EmployerJobs";
 import EmployerJobForm from "./pages/EmployerJobForm";
 import EmployerApplications from "./pages/EmployerApplications";
 import EmployerApplicationDetails from "./pages/EmployerApplicationDetails";
+import Pricing from "./pages/Pricing";
+import SubscriptionSuccess from "./pages/SubscriptionSuccess";
+import SubscriptionCancel from "./pages/SubscriptionCancel";
+import SubscriptionDashboard from "./pages/SubscriptionDashboard";
 
 
 import ProtectedRoute from "./features/auth/components/ProtectedRoute";
@@ -97,6 +101,42 @@ function AppRoutes() {
 
 
       <Route
+        path="/pricing"
+        element={<Pricing />}
+      />
+
+
+
+      <Route
+        path="/subscription/success"
+        element={
+          <ProtectedRoute role="employer">
+            <SubscriptionSuccess /> 
+          </ProtectedRoute>
+        }
+      />
+
+
+
+      <Route
+        path="/subscription/cancel"
+        element={<SubscriptionCancel />}
+      />
+
+
+
+      <Route
+        path="/subscription"
+        element={
+          <ProtectedRoute role="employer">
+            <SubscriptionDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+
+
+      <Route
         path="/candidate/applications"
         element={
           <ProtectedRoute role="candidate">
@@ -163,6 +203,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
 
 
 

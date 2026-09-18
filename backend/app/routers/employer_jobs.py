@@ -20,6 +20,7 @@ from app.services.employer_job import (
     publish_employer_job,
     update_employer_job,
 )
+from app.services.entitlement import can_create_job
 
 
 router = APIRouter(
@@ -60,11 +61,30 @@ def create_job(
         current_user,
     )
 
-    return create_employer_job(
+    if not can_create_job(
         db,
-        company,
-        data,
-    )
+        company.id,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Job creation limit reached for your subscription plan",
+        )
+
+
+    try:
+
+        return create_employer_job(
+            db,
+            company,
+            data,
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(error),
+        )
 
 
 @router.get(

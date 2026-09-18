@@ -13,6 +13,7 @@ from app.models.work_experience import WorkExperience
 from app.models.certification import Certification
 
 
+
 __all__ = [
     "User",
     "CandidateProfile",

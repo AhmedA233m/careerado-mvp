@@ -1,7 +1,13 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Enum, Index
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    Enum,
+    Index,
+    Boolean,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -24,7 +30,7 @@ class Subscription(Base, TimestampMixin):
         default=uuid4,
     )
 
-    company_id: Mapped[UUID] = mapped_column(
+    company_id: Mapped[int] = mapped_column(
         ForeignKey("companies.id"),
         nullable=False,
     )
@@ -52,6 +58,11 @@ class Subscription(Base, TimestampMixin):
     expires_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
+    )
+
+    cancel_at_period_end: Mapped[bool] = mapped_column(
+        nullable=False,
+        default=False,
     )
 
     company = relationship(

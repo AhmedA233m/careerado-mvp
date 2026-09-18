@@ -17,3 +17,7 @@ httpx
 
 boto3
 python-multipart
+
+stripe
+
+apscheduler

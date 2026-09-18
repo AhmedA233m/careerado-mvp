@@ -85,6 +85,10 @@ export default function Navbar() {
               Applications
             </Link>
 
+            <Link to="/subscription">
+              Subscription
+            </Link>
+
           </div>
 
         )}

@@ -4,10 +4,16 @@ from sqlalchemy.orm import Session
 
 from app.models.company import Company
 from app.models.job import Job
+
 from app.schemas.job import (
     EmployerJobCreate,
     EmployerJobUpdate,
 )
+
+from app.services.entitlement import (
+    can_create_job,
+)
+
 
 
 def get_employer_company(
@@ -23,11 +29,27 @@ def get_employer_company(
     )
 
 
+
 def create_employer_job(
     db: Session,
     company: Company,
     data: EmployerJobCreate,
 ):
+
+    allowed = can_create_job(
+        db,
+        company.id,
+    )
+
+
+    if not allowed:
+
+        raise ValueError(
+            "Your subscription plan job limit has been reached. Upgrade your plan."
+        )
+
+
+
     job = Job(
         company_id=company.id,
         title=data.title,
@@ -38,11 +60,16 @@ def create_employer_job(
         status="draft",
     )
 
+
     db.add(job)
+
     db.commit()
+
     db.refresh(job)
 
     return job
+
+
 
 
 def get_employer_jobs(
@@ -61,6 +88,8 @@ def get_employer_jobs(
     )
 
 
+
+
 def get_employer_job_by_id(
     db: Session,
     company_id: int,
@@ -76,47 +105,64 @@ def get_employer_job_by_id(
     )
 
 
+
+
 def update_employer_job(
     db: Session,
     job: Job,
     data: EmployerJobUpdate,
 ):
+
     update_data = data.model_dump(
         exclude_unset=True
     )
 
+
     for field, value in update_data.items():
+
         setattr(
             job,
             field,
             value,
         )
 
+
     db.commit()
+
     db.refresh(job)
 
     return job
+
+
 
 
 def publish_employer_job(
     db: Session,
     job: Job,
 ):
+
     job.status = "published"
 
+
     db.commit()
+
     db.refresh(job)
 
     return job
+
+
 
 
 def close_employer_job(
     db: Session,
     job: Job,
 ):
+
     job.status = "closed"
 
+
     db.commit()
+
     db.refresh(job)
 
     return job
