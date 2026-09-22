@@ -316,3 +316,94 @@ def test_checkout_missing_metadata(
             db,
             session,
         )
+
+
+
+def test_upgrade_leaves_only_one_active_subscription(
+    db,
+    company,
+    free_plan,
+    business_plan,
+):
+
+
+    old_subscription = Subscription(
+
+        company_id=company.id,
+
+        plan_id=free_plan.id,
+
+        status=SubscriptionStatus.ACTIVE,
+
+        started_at=datetime.now(
+            timezone.utc
+        ),
+
+        expires_at=datetime.now(
+            timezone.utc
+        )
+        +
+        timedelta(days=30),
+
+    )
+
+
+    db.add(
+        old_subscription
+    )
+
+    db.commit()
+
+
+
+    session = MockStripeSession(
+
+        session_id="upgrade_single_active_test",
+
+        metadata={
+
+            "company_id": str(company.id),
+
+            "plan_id": str(business_plan.id),
+
+        }
+
+    )
+
+
+
+    new_subscription = handle_checkout_completed(
+        db,
+        session,
+    )
+
+
+
+    active_subscriptions = (
+        db.query(Subscription)
+        .filter(
+            Subscription.company_id == company.id,
+            Subscription.status == SubscriptionStatus.ACTIVE,
+        )
+        .all()
+    )
+
+
+
+    assert len(active_subscriptions) == 1
+
+
+
+    assert (
+        active_subscriptions[0].id
+        ==
+        new_subscription.id
+    )
+
+
+
+    assert (
+        active_subscriptions[0].plan_id
+        ==
+        business_plan.id
+    )

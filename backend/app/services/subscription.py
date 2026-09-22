@@ -33,6 +33,9 @@ def get_company_subscription(
             Subscription.company_id == company_id,
             Subscription.status == SubscriptionStatus.ACTIVE,
         )
+        .order_by(
+            Subscription.created_at.desc()
+        )
         .first()
     )
 

@@ -20,16 +20,6 @@ import type {
 
 
 import {
-  getCurrentSubscription,
-} from "../features/subscriptions/api";
-
-
-import type {
-  CurrentSubscription,
-} from "../features/subscriptions/types";
-
-
-import {
   getErrorMessage,
 } from "../utils/error";
 
@@ -52,15 +42,6 @@ export default function EmployerDashboard() {
     dashboard,
     setDashboard,
   ] = useState<EmployerDashboard | null>(
-    null,
-  );
-
-
-
-  const [
-    subscription,
-    setSubscription,
-  ] = useState<CurrentSubscription | null>(
     null,
   );
 
@@ -102,19 +83,8 @@ export default function EmployerDashboard() {
       );
 
 
-    setDashboard(data);
+      setDashboard(data);
 
-
-
-    const currentSubscription =
-      await getCurrentSubscription(
-        token,
-      );
-
-
-    setSubscription(
-      currentSubscription,
-    );
 
 
     } catch (error) {
@@ -141,11 +111,13 @@ export default function EmployerDashboard() {
 
 
 
+
   useEffect(() => {
 
     loadDashboard();
 
   }, [token]);
+
 
 
 
@@ -176,6 +148,7 @@ export default function EmployerDashboard() {
 
 
 
+
   if (error) {
 
     return (
@@ -191,6 +164,7 @@ export default function EmployerDashboard() {
     );
 
   }
+
 
 
 
@@ -221,14 +195,13 @@ export default function EmployerDashboard() {
 
 
 
+
   return (
 
     <main className="min-h-screen p-8">
 
 
       <div className="max-w-5xl mx-auto">
-
-
 
 
 
@@ -241,161 +214,12 @@ export default function EmployerDashboard() {
 
 
 
-
         <p className="mt-3">
 
           Welcome{" "}
           {user?.name}
 
         </p>
-
-
-
-        <section className="mt-8">
-
-
-          <div className="border rounded p-5">
-
-
-            <h2 className="text-xl font-bold">
-              Subscription
-            </h2>
-
-
-
-            {
-              subscription ? (
-
-                <div className="mt-4 space-y-2">
-
-
-                  <p>
-                    Plan:
-                    {" "}
-                    <strong>
-                      {subscription.plan.name}
-                    </strong>
-                  </p>
-
-
-
-                  <p>
-                    Status:
-                    {" "}
-                    {subscription.status}
-                  </p>
-
-
-
-                  <p>
-                    Renewal Date:
-                    {" "}
-                    {
-                      subscription.expires_at
-                        ? new Date(
-                            subscription.expires_at,
-                          ).toLocaleDateString()
-                        : "N/A"
-                    }
-                  </p>
-
-
-
-                  <div>
-
-                    <p className="font-bold">
-                      Features:
-                    </p>
-
-
-
-                    {
-                      subscription.plan.features.map(
-                        (
-                          feature,
-                          index,
-                        ) => (
-
-                          <div key={index}>
-
-                            <p>
-                              Active Jobs:
-                              {" "}
-                              {
-                                feature.job_limit === -1
-                                  ? "Unlimited"
-                                  : feature.job_limit
-                              }
-                            </p>
-
-
-                            <p>
-                              Featured Jobs:
-                              {" "}
-                              {
-                                feature.featured_jobs
-                                  ? "Enabled"
-                                  : "Disabled"
-                              }
-                            </p>
-
-
-
-                            <p>
-                              Analytics:
-                              {" "}
-                              {
-                                feature.analytics
-                                  ? "Enabled"
-                                  : "Disabled"
-                              }
-                            </p>
-
-
-                          </div>
-
-                        ),
-                      )
-                    }
-
-
-                  </div>
-
-
-
-                </div>
-
-
-              ) : (
-
-
-                <div className="mt-4">
-
-                  <p>
-                    No active subscription.
-                  </p>
-
-
-                  <a
-                    href="/pricing"
-                    className="underline"
-                  >
-                    View Plans
-                  </a>
-
-
-                </div>
-
-
-              )
-
-            }
-
-
-          </div>
-
-
-        </section>
 
 
 
@@ -425,6 +249,7 @@ export default function EmployerDashboard() {
 
 
 
+
           <div className="border rounded p-5">
 
             <h2 className="font-bold">
@@ -437,6 +262,7 @@ export default function EmployerDashboard() {
             </p>
 
           </div>
+
 
 
 
@@ -466,6 +292,7 @@ export default function EmployerDashboard() {
 
 
 
+
         <section className="mt-8 grid grid-cols-1 md:grid-cols-5 gap-4">
 
 
@@ -482,6 +309,7 @@ export default function EmployerDashboard() {
             </p>
 
           </div>
+
 
 
 
@@ -504,6 +332,7 @@ export default function EmployerDashboard() {
 
 
 
+
           <div className="border rounded p-4">
 
             <h3>
@@ -521,6 +350,7 @@ export default function EmployerDashboard() {
 
 
 
+
           <div className="border rounded p-4">
 
             <h3>
@@ -533,6 +363,7 @@ export default function EmployerDashboard() {
             </p>
 
           </div>
+
 
 
 
@@ -562,6 +393,7 @@ export default function EmployerDashboard() {
 
 
 
+
         <section className="mt-10">
 
 
@@ -570,6 +402,7 @@ export default function EmployerDashboard() {
             Recent Applications
 
           </h2>
+
 
 
 
@@ -595,7 +428,6 @@ export default function EmployerDashboard() {
 
 
 
-
             {
               dashboard.recent_applications.map(
                 (application) => (
@@ -614,11 +446,13 @@ export default function EmployerDashboard() {
 
 
 
+
                     <p>
 
                       {application.job_title}
 
                     </p>
+
 
 
 
@@ -645,7 +479,6 @@ export default function EmployerDashboard() {
 
 
         </section>
-
 
 
 

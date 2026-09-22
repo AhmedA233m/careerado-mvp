@@ -93,19 +93,19 @@ def handle_checkout_completed(
     )
 
 
-    existing_subscription = (
+    active_subscriptions = (
         db.query(Subscription)
         .filter(
             Subscription.company_id == int(company_id),
             Subscription.status == SubscriptionStatus.ACTIVE,
         )
-        .first()
+        .all()
     )
 
 
-    if existing_subscription:
+    for subscription in active_subscriptions:
 
-        existing_subscription.status = (
+        subscription.status = (
             SubscriptionStatus.CANCELLED
         )
 
@@ -129,6 +129,7 @@ def handle_checkout_completed(
     payment = Payment(
         subscription_id=subscription.id,
         amount=plan.price,
+        currency=plan.currency,
         provider="stripe",
         transaction_id=session.id,
         status=PaymentStatus.SUCCESS,

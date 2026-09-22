@@ -10,6 +10,11 @@ import {
 
 
 
+const API_URL =
+    import.meta.env.VITE_API_URL;
+
+
+
 export async function getPlans(): Promise<SubscriptionPlan[]> {
 
   return apiRequest<SubscriptionPlan[]>(
@@ -79,5 +84,32 @@ export async function cancelSubscription(
       token,
     },
   );
+
+}
+
+export async function getPayments(
+    token: string,
+){
+
+    const response =
+        await fetch(
+            `${API_URL}/subscription/payments`,
+            {
+                headers:{
+                    Authorization:
+                    `Bearer ${token}`,
+                },
+            }
+        );
+
+
+    if(!response.ok){
+        throw new Error(
+            "Failed to load payments"
+        );
+    }
+
+
+    return response.json();
 
 }

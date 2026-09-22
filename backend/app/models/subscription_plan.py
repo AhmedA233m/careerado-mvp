@@ -1,6 +1,6 @@
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, Integer, Numeric, String
+from sqlalchemy import Boolean, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -29,6 +29,25 @@ class SubscriptionPlan(Base, TimestampMixin):
         Integer,
         nullable=False,
         default=0,
+    )
+
+    currency: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default="USD",
+    )
+
+
+    billing_interval: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="month",
+    )
+
+
+    stripe_price_id: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
     )
 
     active: Mapped[bool] = mapped_column(

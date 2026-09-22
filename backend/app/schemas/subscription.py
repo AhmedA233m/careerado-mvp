@@ -31,6 +31,12 @@ class SubscriptionPlanResponse(BaseModel):
 
     price: int
 
+    currency: str
+
+    billing_interval: str
+
+    stripe_price_id: str | None = None
+
     features: list[PlanFeatureResponse] = []
 
 

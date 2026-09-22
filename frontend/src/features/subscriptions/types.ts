@@ -12,15 +12,21 @@ export interface PlanFeature {
 
 export interface SubscriptionPlan {
 
-  id: string;
+    id: string;
 
-  name: string;
+    name: string;
 
-  description: string | null;
+    description: string;
 
-  price: number;
+    price: number;
 
-  features: PlanFeature[];
+    currency: string;
+
+    billing_interval: string;
+
+    stripe_price_id?: string | null;
+
+    features: PlanFeature[];
 
 }
 
@@ -39,5 +45,25 @@ export interface CurrentSubscription {
   cancel_at_period_end: boolean;
 
   plan: SubscriptionPlan;
+
+}
+
+
+
+export interface Payment {
+
+    id:string;
+
+    amount:number;
+
+    currency: string;
+
+    provider:string;
+
+    status:string;
+
+    transaction_id:string | null;
+
+    created_at:string;
 
 }

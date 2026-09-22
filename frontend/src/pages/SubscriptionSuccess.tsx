@@ -3,17 +3,28 @@ import {
   useState,
 } from "react";
 
+
 import {
   useNavigate,
 } from "react-router-dom";
+
 
 import {
   getCurrentSubscription,
 } from "../features/subscriptions/api";
 
+
 import {
   useAuth,
 } from "../features/auth/AuthContext";
+
+
+import type {
+  CurrentSubscription,
+} from "../features/subscriptions/types";
+
+
+
 
 
 
@@ -25,38 +36,170 @@ export default function SubscriptionSuccess() {
   } = useAuth();
 
 
+
   const navigate = useNavigate();
+
+
 
 
   const [
     subscription,
     setSubscription,
-  ] = useState<any>(null);
+  ] = useState<CurrentSubscription | null>(null);
+
+
+
+  const [
+    checking,
+    setChecking,
+  ] = useState(true);
+
+
 
 
 
   useEffect(() => {
 
 
-    async function load() {
+    if (!token) {
 
-      if (!token) {
+      setChecking(false);
+
+      return;
+
+    }
+
+    const authToken = token;
+
+
+
+    let attempts = 0;
+
+    let active = true;
+
+
+
+
+
+    async function checkSubscription() {
+
+
+
+      if (!active) {
         return;
       }
 
 
-      const data =
-        await getCurrentSubscription(
-          token,
+
+      try {
+
+
+        const data =
+          await getCurrentSubscription(
+            authToken,
+          );
+
+
+
+
+        if (data) {
+
+
+          setSubscription(
+            data,
+          );
+
+
+          setChecking(false);
+
+
+          return;
+
+        }
+
+
+
+
+
+        attempts++;
+
+
+
+        if (attempts >= 10) {
+
+
+          setChecking(false);
+
+
+          return;
+
+        }
+
+
+
+
+        setTimeout(
+          checkSubscription,
+          2000,
         );
 
 
-      setSubscription(data);
+
+
+      } catch(error) {
+
+
+        console.error(
+          "Subscription confirmation error:",
+          error,
+        );
+
+
+
+        attempts++;
+
+
+
+        if (attempts >= 10) {
+
+
+          setChecking(false);
+
+
+          return;
+
+        }
+
+
+
+
+        setTimeout(
+          checkSubscription,
+          2000,
+        );
+
+
+      }
+
 
     }
 
 
-    load();
+
+
+    checkSubscription();
+
+
+
+
+    return () => {
+
+
+      active = false;
+
+
+    };
+
 
 
   }, [token]);
@@ -65,7 +208,12 @@ export default function SubscriptionSuccess() {
 
 
 
+
+
+
+
   return (
+
 
     <main
       className="
@@ -74,58 +222,259 @@ export default function SubscriptionSuccess() {
       "
     >
 
-      <h1
+
+
+      <div
         className="
-          text-3xl
-          font-bold
+          max-w-xl
+          mx-auto
         "
       >
-        Payment Successful
-      </h1>
 
 
-      {
-        subscription ? (
 
-          <div className="mt-6">
+        <h1
+          className="
+            text-3xl
+            font-bold
+          "
+        >
 
-            <p>
-              Your subscription is active.
+          Payment Successful
+
+        </h1>
+
+
+
+
+
+
+
+        {
+          checking && (
+
+
+            <p
+              className="
+                mt-6
+              "
+            >
+
+              Confirming your subscription...
+
             </p>
 
 
-            <button
+          )
+        }
+
+
+
+
+
+
+
+
+
+        {
+          subscription && (
+
+
+
+            <div
               className="
-                border
-                px-4
-                py-2
-                mt-4
+                mt-6
+                space-y-3
               "
-              onClick={() =>
-                navigate(
-                  "/employer/dashboard"
+            >
+
+
+
+              <p>
+
+                Your subscription is active.
+
+              </p>
+
+
+
+
+              <p>
+
+
+                Current Plan:
+
+                {" "}
+
+
+                <strong>
+
+                  {
+                    subscription.plan.name
+                  }
+
+                </strong>
+
+
+              </p>
+
+
+
+
+
+              <p>
+
+
+                Status:
+
+                {" "}
+
+
+                {
+                  subscription.status
+                }
+
+
+              </p>
+
+
+
+
+
+              {
+                subscription.expires_at && (
+
+                  <p>
+
+                    Renewal Date:
+
+                    {" "}
+
+
+                    {
+                      new Date(
+                        subscription.expires_at,
+                      )
+                      .toLocaleDateString()
+                    }
+
+
+                  </p>
+
                 )
               }
+
+
+
+
+
+              <button
+
+                className="
+                  border
+                  px-4
+                  py-2
+                  mt-4
+                  rounded
+                "
+
+                onClick={() =>
+                  navigate(
+                    "/subscription",
+                  )
+                }
+
+              >
+
+                Manage Subscription
+
+              </button>
+
+
+
+            </div>
+
+
+
+          )
+        }
+
+
+
+
+
+
+
+
+
+        {
+          !checking &&
+          !subscription && (
+
+
+
+            <div
+              className="
+                mt-6
+                space-y-4
+              "
             >
-              Go to Dashboard
-            </button>
 
 
-          </div>
+
+              <p>
+
+                Payment received, but subscription confirmation is taking longer than expected.
+
+              </p>
 
 
-        ) : (
 
-          <p className="mt-6">
-            Waiting for subscription confirmation...
-          </p>
 
-        )
-      }
+              <button
+
+                className="
+                  border
+                  px-4
+                  py-2
+                  rounded
+                "
+
+
+                onClick={() =>
+                  navigate(
+                    "/subscription",
+                  )
+                }
+
+
+              >
+
+                Continue
+
+              </button>
+
+
+
+            </div>
+
+
+
+          )
+        }
+
+
+
+
+
+      </div>
+
 
 
     </main>
 
+
   );
+
 
 }

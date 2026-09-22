@@ -14,18 +14,25 @@ import {
   getPlans,
   createCheckout,
   cancelSubscription,
+  getPayments,
 } from "../features/subscriptions/api";
 
 
 import type {
   CurrentSubscription,
   SubscriptionPlan,
+  Payment,
 } from "../features/subscriptions/types";
 
 
 import {
   getErrorMessage,
 } from "../utils/error";
+
+
+import {
+  formatCurrency,
+} from "../utils/currency";
 
 
 
@@ -67,6 +74,11 @@ export default function SubscriptionDashboard() {
     setError,
   ] = useState("");
 
+  const [
+    payments,
+    setPayments,
+  ] = useState<Payment[]>([]);
+
 
 
 
@@ -88,11 +100,14 @@ export default function SubscriptionDashboard() {
       const [
         current,
         availablePlans,
+        paymentHistory,
       ] = await Promise.all([
 
         getCurrentSubscription(token),
 
         getPlans(),
+
+        getPayments(token),
 
       ]);
 
@@ -101,6 +116,8 @@ export default function SubscriptionDashboard() {
       setSubscription(current);
 
       setPlans(availablePlans);
+
+      setPayments(paymentHistory);
 
 
 
@@ -132,6 +149,22 @@ export default function SubscriptionDashboard() {
 
 
     loadData();
+
+
+    window.addEventListener(
+      "focus",
+      loadData,
+    );
+
+
+    return () => {
+
+      window.removeEventListener(
+        "focus",
+        loadData,
+      );
+
+    };
 
 
   }, [token]);
@@ -368,14 +401,17 @@ export default function SubscriptionDashboard() {
 
                       <p className="text-xl font-bold">
 
-                        $
                         {
-                          (
-                            plan.price / 100
-                          ).toFixed(2)
+                        formatCurrency(
+                            plan.price,
+                            plan.currency,
+                        )
                         }
 
-                        /month
+                        /
+                        {
+                        plan.billing_interval
+                        }
 
                       </p>
 
@@ -667,6 +703,102 @@ export default function SubscriptionDashboard() {
 
 
         </section>
+
+        <section
+          className="
+          mt-8
+          border
+          rounded
+          p-6
+          "
+          >
+
+          <h2 className="text-2xl font-bold">
+          Billing History
+          </h2>
+
+
+          {
+          payments.length === 0 ? (
+
+          <p className="mt-4">
+          No payments found.
+          </p>
+
+          )
+
+          :
+
+          (
+
+          <div className="mt-4 space-y-4">
+
+
+          {
+          payments.map(
+          (payment)=>(
+          <div
+          key={payment.id}
+          className="
+          border
+          rounded
+          p-4
+          "
+          >
+
+          <p>
+            Amount:
+            {" "}
+            {
+              formatCurrency(
+                payment.amount,
+                payment.currency,
+              )
+            }
+          </p>
+
+
+          <p>
+          Provider:
+          {
+          payment.provider
+          }
+          </p>
+
+
+          <p>
+          Status:
+          {
+          payment.status
+          }
+          </p>
+
+
+          <p>
+          Date:
+          {
+          new Date(
+          payment.created_at
+          )
+          .toLocaleDateString()
+          }
+          </p>
+
+
+          </div>
+          )
+          )
+          }
+
+
+          </div>
+
+          )
+
+          }
+
+
+          </section>
 
 
 

@@ -26,6 +26,12 @@ class Payment(Base, TimestampMixin):
         nullable=False,
     )
 
+    currency: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default="USD",
+    )
+
     provider: Mapped[str] = mapped_column(
         String(100),
         nullable=False,

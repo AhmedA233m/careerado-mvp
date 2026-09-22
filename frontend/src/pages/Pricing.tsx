@@ -25,6 +25,11 @@ import {
 } from "../utils/error";
 
 
+import {
+  formatCurrency,
+} from "../utils/currency";
+
+
 
 
 
@@ -276,11 +281,16 @@ export default function Pricing() {
                     font-bold
                   "
                 >
-                  $
                   {
-                    (plan.price / 100).toFixed(2)
+                    formatCurrency(
+                        plan.price,
+                        plan.currency,
+                    )
                   }
-                  /month
+                  /
+                  {
+                  plan.billing_interval
+                  }
                 </p>
 
 

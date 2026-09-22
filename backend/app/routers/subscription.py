@@ -19,14 +19,17 @@ from app.models.subscription_plan import SubscriptionPlan
 from app.schemas.payment import (
     CheckoutRequest,
     CheckoutResponse,
+    PaymentResponse,
 )
 from app.schemas.subscription import (
     CurrentSubscriptionResponse,
 )
 
 
+
 from app.services.payment import (
     create_checkout_session,
+    get_company_payments,
 )
 from app.services.subscription import (
     get_company_subscription,
@@ -147,3 +150,27 @@ def cancel_subscription(
         db,
         company.id,
     )
+
+
+
+@router.get(
+    "/payments",
+    response_model=list[PaymentResponse],
+)
+def payments(
+    current_user: User = Depends(require_employer),
+    db: Session = Depends(get_db),
+):
+
+    company = current_user.company
+
+
+    if not company:
+        return []
+
+
+    return get_company_payments(
+        db,
+        company.id,
+    )
+

@@ -1,8 +1,12 @@
 import stripe
 
+from sqlalchemy.orm import Session
+
 from app.models.subscription_plan import SubscriptionPlan
 from app.models.company import Company
 from app.models.user import User
+from app.models.payment import Payment
+from app.models.subscription import Subscription
 
 from app.core.config import settings
 
@@ -18,19 +22,23 @@ def create_checkout_session(
 ):
 
 
-    session = stripe.checkout.Session.create(
+    if plan.stripe_price_id:
 
-        mode="subscription",
+        line_items = [
+            {
+                "price": plan.stripe_price_id,
+                "quantity": 1,
+            }
+        ]
 
 
-        customer_email=user.email,
+    else:
 
-
-        line_items=[
+        line_items = [
             {
                 "price_data": {
 
-                    "currency": "usd",
+                    "currency": plan.currency.lower(),
 
                     "product_data": {
                         "name": plan.name,
@@ -41,14 +49,26 @@ def create_checkout_session(
 
 
                     "recurring": {
-                        "interval": "month"
+                        "interval": plan.billing_interval,
                     },
 
                 },
 
                 "quantity": 1,
             }
-        ],
+        ]
+
+
+
+    session = stripe.checkout.Session.create(
+
+        mode="subscription",
+
+
+        customer_email=user.email,
+
+
+        line_items=line_items,
 
 
 
@@ -63,7 +83,6 @@ def create_checkout_session(
         },
 
 
-
         success_url=settings.STRIPE_SUCCESS_URL,
 
         cancel_url=settings.STRIPE_CANCEL_URL,
@@ -72,3 +91,24 @@ def create_checkout_session(
 
 
     return session.url
+
+
+def get_company_payments(
+    db: Session,
+    company_id: int,
+):
+
+    return (
+        db.query(Payment)
+        .join(
+            Subscription,
+            Payment.subscription_id == Subscription.id
+        )
+        .filter(
+            Subscription.company_id == company_id
+        )
+        .order_by(
+            Payment.created_at.desc()
+        )
+        .all()
+    )
