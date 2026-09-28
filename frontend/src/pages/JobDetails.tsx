@@ -5,9 +5,18 @@ import {
 
 
 import {
-  useParams,
   useNavigate,
+  useParams,
 } from "react-router-dom";
+
+
+import {
+  ArrowLeft,
+  BriefcaseBusiness,
+  Clock3,
+  MapPin,
+  Upload,
+} from "lucide-react";
 
 
 import {
@@ -30,8 +39,17 @@ import {
 } from "../features/applications/api";
 
 
+import PageContainer from "../components/layout/PageContainer";
+
+import Card from "../components/ui/Card";
+
+import Button from "../components/ui/Button";
+
 import Toast from "../components/ui/Toast";
 
+import LoadingState from "../components/ui/LoadingState";
+
+import EmptyState from "../components/ui/EmptyState";
 
 import {
   getErrorMessage,
@@ -39,7 +57,28 @@ import {
 
 
 
-export default function JobDetails() {
+
+
+function formatLabel(
+  value:string,
+){
+
+  return value
+    .replaceAll("_"," ")
+    .replace(
+      /\b\w/g,
+      (char)=>char.toUpperCase(),
+    );
+
+}
+
+
+
+
+
+
+
+export default function JobDetails(){
 
 
   const {
@@ -60,7 +99,6 @@ export default function JobDetails() {
 
 
 
-
   const [
     job,
     setJob,
@@ -72,6 +110,13 @@ export default function JobDetails() {
     loading,
     setLoading,
   ] = useState(true);
+
+
+
+  const [
+    error,
+    setError,
+  ] = useState("");
 
 
 
@@ -106,21 +151,29 @@ export default function JobDetails() {
   const [
     messageType,
     setMessageType,
-  ] = useState<"success" | "error">(
-    "success",
-  );
+  ] = useState<
+    "success" | "error"
+  >("success");
+
+
+
+  const [
+    loginMessage,
+    setLoginMessage,
+  ] = useState("");
 
 
 
 
 
-  useEffect(() => {
+
+  useEffect(()=>{
 
 
-    async function loadJob() {
+    async function loadJob(){
 
 
-      if (!id) {
+      if(!id){
 
         setLoading(false);
 
@@ -129,20 +182,26 @@ export default function JobDetails() {
       }
 
 
-
-      try {
+      try{
 
 
         const data =
           await getJobById(id);
 
 
-
         setJob(data);
 
 
 
-      } finally {
+      }catch(error){
+
+
+        setError(
+          getErrorMessage(error),
+        );
+
+
+      }finally{
 
 
         setLoading(false);
@@ -154,13 +213,10 @@ export default function JobDetails() {
     }
 
 
-
     loadJob();
 
 
-
-  }, [id]);
-
+  },[id]);
 
 
 
@@ -169,10 +225,15 @@ export default function JobDetails() {
 
 
 
-  async function handleApply() {
+
+  async function handleApply(){
 
 
-    if (!token || !id) {
+    if(!token){
+
+      setLoginMessage(
+        "Please login or create an account before applying."
+      );
 
       return;
 
@@ -180,16 +241,22 @@ export default function JobDetails() {
 
 
 
+    if(!id){
+
+      return;
+
+    }
 
 
-    if (!resume) {
+
+    if(!resume){
 
 
       setMessageType("error");
 
 
       setMessage(
-        "Please upload your resume before applying.",
+        "Please upload your resume before applying."
       );
 
 
@@ -200,13 +267,10 @@ export default function JobDetails() {
 
 
 
-
-
-    try {
+    try{
 
 
       setSubmitting(true);
-
 
 
 
@@ -219,37 +283,35 @@ export default function JobDetails() {
 
 
 
-
-      setMessageType("success");
-
+      setMessageType(
+        "success",
+      );
 
 
       setMessage(
-        "Application submitted successfully",
+        "Application submitted successfully."
       );
 
 
 
-
-
-      setTimeout(() => {
+      setTimeout(()=>{
 
 
         navigate(
-          "/candidate/applications",
+          "/candidate/applications"
         );
 
 
-      }, 1200);
+      },1200);
 
 
 
+    }catch(error){
 
-    } catch(error) {
 
-
-      setMessageType("error");
-
+      setMessageType(
+        "error",
+      );
 
 
       setMessage(
@@ -258,7 +320,7 @@ export default function JobDetails() {
 
 
 
-    } finally {
+    }finally{
 
 
       setSubmitting(false);
@@ -282,14 +344,41 @@ export default function JobDetails() {
 
     return (
 
-      <p>
-        Loading job...
-      </p>
+      <PageContainer>
+
+        <LoadingState />
+
+      </PageContainer>
 
     );
 
   }
 
+
+
+
+
+
+  if(error){
+
+
+    return (
+
+      <PageContainer>
+
+        <EmptyState
+
+          title="Unable to load job"
+
+          description={error}
+
+        />
+
+      </PageContainer>
+
+    );
+
+  }
 
 
 
@@ -301,9 +390,17 @@ export default function JobDetails() {
 
     return (
 
-      <p>
-        Job not found
-      </p>
+      <PageContainer>
+
+        <EmptyState
+
+          title="Job not found"
+
+          description="This job is no longer available."
+
+        />
+
+      </PageContainer>
 
     );
 
@@ -320,204 +417,271 @@ export default function JobDetails() {
   return (
 
 
-    <main className="min-h-screen p-8">
+    <PageContainer>
 
 
-      <div className="max-w-3xl">
+      <main
+        className="
+          space-y-8
+          max-w-7xl
+          mx-auto
+        "
+      >
 
 
 
-
-
-        <button
-
-          className="mb-6 border px-3 py-1 rounded"
-
-          onClick={() =>
-            navigate("/jobs")
-          }
-
+        <section
+          className="
+            bg-white
+            border
+            rounded-2xl
+            p-8
+          "
         >
 
-          ← Back to Jobs
 
-        </button>
+          <Button
 
+            variant="secondary"
 
-
-
-
-
-        <h1 className="text-3xl font-bold">
-
-          {job.title}
-
-        </h1>
-
-
-
-
-
-        <p className="mt-2">
-
-          {job.company_name}
-
-        </p>
-
-
-
-
-        <p>
-
-          {job.location}
-
-        </p>
-
-
-
-
-
-        <p>
-
-          {job.employment_type}
-
-        </p>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-          <h2 className="text-xl font-bold">
-
-            Description
-
-          </h2>
-
-
-
-          <p>
-
-            {job.description}
-
-          </p>
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-          <h2 className="text-xl font-bold">
-
-            Requirements
-
-          </h2>
-
-
-
-          <p>
-
-            {job.requirements}
-
-          </p>
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8 space-y-4">
-
-
-          <h2 className="text-xl font-bold">
-
-            Application
-
-          </h2>
-
-
-
-
-
-
-
-          <textarea
-
-            className="border p-2 w-full"
-
-            placeholder="Write a cover letter"
-
-            value={coverLetter}
-
-            onChange={(e) =>
-              setCoverLetter(
-                e.target.value,
-              )
+            onClick={() =>
+              navigate("/jobs")
             }
 
-          />
+          >
+
+            <ArrowLeft className="size-4"/>
+
+            Back to jobs
+
+          </Button>
 
 
 
 
 
+          <div
+            className="
+              mt-8
+              flex
+              flex-col
+              lg:flex-row
+              justify-between
+              gap-8
+            "
+          >
+
+
+
+            <div>
+
+
+              <div
+                className="
+                  size-14
+                  rounded-2xl
+                  bg-blue-50
+                  text-blue-600
+                  flex
+                  items-center
+                  justify-center
+                "
+              >
+
+                <BriefcaseBusiness />
+
+              </div>
 
 
 
 
-          <div>
+              <h1
+                className="
+                  mt-5
+                  text-4xl
+                  font-bold
+                "
+              >
+
+                {job.title}
+
+              </h1>
 
 
-            <label className="block mb-2">
-
-              Upload Resume
-
-            </label>
 
 
+              <p
+                className="
+                  mt-3
+                  text-xl
+                  font-semibold
+                  text-gray-700
+                "
+              >
+
+                {job.company_name}
+
+              </p>
 
 
 
-            <input
 
-              type="file"
 
-              accept="
-                application/pdf,
-                application/msword,
-                application/vnd.openxmlformats-officedocument.wordprocessingml.document
-              "
+              <div
+                className="
+                  mt-5
+                  flex
+                  flex-wrap
+                  gap-5
+                  text-gray-600
+                "
+              >
 
-              onChange={(e) =>
-                setResume(
-                  e.target.files?.[0] || null,
-                )
+                <span className="flex gap-2 items-center">
+
+                  <MapPin className="size-4 text-blue-600"/>
+
+                  {job.location}
+
+                </span>
+
+
+
+
+                <span className="flex gap-2 items-center">
+
+                  <Clock3 className="size-4 text-blue-600"/>
+
+                  {formatLabel(job.employment_type)}
+
+                </span>
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+
+
+            <Button
+
+              onClick={() =>
+                document
+                .getElementById("application")
+                ?.scrollIntoView({
+                  behavior:"smooth"
+                })
               }
 
-              className="border p-2 w-full"
+            >
 
-            />
+              Apply now
+
+            </Button>
+
+
+
+          </div>
+
+
+        </section>
+
+
+
+
+
+
+
+
+
+        <section
+          className="
+            grid
+            lg:grid-cols-[1fr_380px]
+            gap-8
+          "
+        >
+
+
+
+          <div
+            className="
+              space-y-6
+            "
+          >
+
+
+            <Card>
+
+
+              <h2
+                className="
+                  text-xl
+                  font-bold
+                  mb-4
+                "
+              >
+
+                About this role
+
+              </h2>
+
+
+
+              <p
+                className="
+                  whitespace-pre-line
+                  text-gray-700
+                  leading-7
+                "
+              >
+
+                {job.description}
+
+              </p>
+
+
+            </Card>
+
+
+
+
+
+            <Card>
+
+
+              <h2
+                className="
+                  text-xl
+                  font-bold
+                  mb-4
+                "
+              >
+
+                Requirements
+
+              </h2>
+
+
+
+              <p
+                className="
+                  whitespace-pre-line
+                  text-gray-700
+                  leading-7
+                "
+              >
+
+                {job.requirements}
+
+              </p>
+
+
+            </Card>
 
 
 
@@ -531,55 +695,207 @@ export default function JobDetails() {
 
 
 
-          <button
-
-
-            className="border px-4 py-2"
-
-
-            disabled={submitting}
-
-
-            onClick={handleApply}
-
-
+          <Card
+            className="
+              h-fit
+            "
           >
 
+            <h2
+              className="
+                text-xl
+                font-bold
+                mb-2
+              "
+            >
 
-            {
-              submitting
-              ?
-              "Submitting..."
-              :
-              "Apply Now"
-            }
+              Apply for this role
 
-
-
-          </button>
-
+            </h2>
 
 
 
+            <p
+              className="
+                text-sm
+                text-gray-500
+                mb-6
+              "
+            >
+
+              Share your details with the hiring team.
+
+            </p>
 
 
 
 
 
-          {message && (
+            <div
+              id="application"
+              className="
+                space-y-5
+              "
+            >
 
 
-            <Toast
 
-              message={message}
+              <textarea
 
-              type={messageType}
+                value={coverLetter}
 
-            />
+                onChange={(e)=>
+                  setCoverLetter(
+                    e.target.value
+                  )
+                }
+
+                placeholder="Write a cover letter..."
+
+                className="
+                  w-full
+                  min-h-36
+                  border
+                  rounded-xl
+                  p-4
+                "
+
+              />
 
 
-          )}
 
+
+
+
+              <label
+                className="
+                  flex
+                  items-center
+                  gap-3
+                  border
+                  border-dashed
+                  rounded-xl
+                  p-4
+                  cursor-pointer
+                "
+              >
+
+                <Upload
+                  className="
+                    text-blue-600
+                  "
+                />
+
+
+                Upload resume
+
+
+                <input
+
+                  type="file"
+
+                  className="hidden"
+
+                  accept="
+                  application/pdf,
+                  application/msword,
+                  application/vnd.openxmlformats-officedocument.wordprocessingml.document
+                  "
+
+                  onChange={(e)=>
+                    setResume(
+                      e.target.files?.[0] ?? null
+                    )
+                  }
+
+                />
+
+
+              </label>
+
+
+
+
+              {
+                resume && (
+
+                  <p className="text-sm text-gray-500">
+
+                    {resume.name}
+
+                  </p>
+
+                )
+              }
+
+
+
+
+
+              <Button
+
+                disabled={submitting}
+
+                onClick={handleApply}
+
+                className="
+                  w-full
+                "
+
+              >
+
+                {
+                  submitting
+                  ?
+                  "Submitting..."
+                  :
+                  "Submit application"
+                }
+
+
+              </Button>
+
+
+
+
+              {
+                message && (
+
+                  <Toast
+
+                    message={message}
+
+                    type={messageType}
+
+                  />
+
+                )
+              }
+
+
+
+
+              {
+                loginMessage && (
+
+                  <Toast
+
+                    message={loginMessage}
+
+                    type="error"
+
+                  />
+
+                )
+              }
+
+
+
+            </div>
+
+
+
+          </Card>
 
 
 
@@ -587,17 +903,10 @@ export default function JobDetails() {
         </section>
 
 
+      </main>
 
 
-
-
-
-      </div>
-
-
-
-
-    </main>
+    </PageContainer>
 
 
   );

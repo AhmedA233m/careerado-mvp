@@ -61,6 +61,31 @@ import type {
 } from "../features/candidateDetails/types";
 
 
+import ProfileHeader from "../components/profile/ProfileHeader";
+
+import ProfileSection from "../components/profile/ProfileSection";
+
+import ResumeSection from "../components/profile/ResumeSection";
+
+import SkillsSection from "../components/profile/SkillsSection";
+
+import EducationSection from "../components/profile/EducationSection";
+
+import WorkExperienceSection from "../components/profile/WorkExperienceSection";
+
+import CertificationSection from "../components/profile/CertificationSection";
+
+import PageContainer from "../components/layout/PageContainer";
+
+import LoadingState from "../components/ui/LoadingState";
+
+import Button from "../components/ui/Button";
+
+import Toast from "../components/ui/Toast";
+
+
+
+
 
 
 
@@ -201,10 +226,6 @@ export default function CandidateProfilePage() {
     issuer: "",
     issued_year: "",
   });
-
-
-
-
 
 
 
@@ -362,11 +383,6 @@ export default function CandidateProfilePage() {
   }
 
 
-
-
-
-
-
   async function handleResumeUpload(
     event: ChangeEvent<HTMLInputElement>,
   ) {
@@ -433,11 +449,6 @@ export default function CandidateProfilePage() {
   }
 
 
-
-
-
-
-
   async function handleAddSkill() {
 
 
@@ -483,10 +494,6 @@ export default function CandidateProfilePage() {
   }
 
 
-
-
-
-
   async function handleDeleteSkill(
     id:number,
   ) {
@@ -529,11 +536,6 @@ export default function CandidateProfilePage() {
 
 
   }
-
-
-
-
-
 
 
   async function handleAddEducation() {
@@ -604,11 +606,6 @@ export default function CandidateProfilePage() {
 
 
   }
-
-
-
-
-
 
 
   async function handleDeleteEducation(
@@ -701,11 +698,6 @@ export default function CandidateProfilePage() {
 
 
   }
-
-
-
-
-
 
 
   async function handleDeleteExperience(
@@ -872,15 +864,17 @@ export default function CandidateProfilePage() {
 
   if (loading) {
 
-
     return (
 
-      <p>
-        Loading profile...
-      </p>
+      <PageContainer>
+
+        <LoadingState
+          message="Loading profile..."
+        />
+
+      </PageContainer>
 
     );
-
 
   }
 
@@ -892,599 +886,487 @@ export default function CandidateProfilePage() {
 
   return (
 
-    <main className="min-h-screen p-8">
+    <PageContainer>
 
 
-      <div className="max-w-3xl mx-auto space-y-8">
+      <div
+        className="
+          max-w-7xl
+          mx-auto
+          space-y-8
+        "
+      >
 
 
+        {/* Header */}
 
-        <form
-          onSubmit={handleSubmit}
-          className="border rounded p-6 space-y-4"
+        <section
+          className="
+            flex
+            flex-col
+            justify-between
+            gap-5
+            sm:flex-row
+            sm:items-end
+          "
         >
 
 
-          <h1 className="text-3xl font-bold">
-            Candidate Profile
-          </h1>
+          <div>
+
+
+            <p
+              className="
+                text-sm
+                font-semibold
+                text-blue-700
+              "
+            >
+              Professional Profile
+            </p>
+
+
+            <h1
+              className="
+                mt-2
+                text-4xl
+                font-bold
+                tracking-tight
+                text-gray-900
+              "
+            >
+              My Profile
+            </h1>
+
+
+            <p
+              className="
+                mt-2
+                max-w-xl
+                text-gray-600
+              "
+            >
+              Build your professional profile to improve your job opportunities.
+            </p>
+
+
+          </div>
 
 
 
-          <input
-            value={headline}
-            onChange={(e) =>
-              setHeadline(e.target.value)
-            }
-            placeholder="Headline"
-            className="border p-2 w-full"
-          />
+          <Button
+            className="
+              bg-blue-600
+              hover:bg-blue-700
+            "
+          >
+
+            Preview Profile
+
+          </Button>
 
 
 
-          <textarea
-            value={bio}
-            onChange={(e) =>
-              setBio(e.target.value)
-            }
-            placeholder="Bio"
-            className="border p-2 w-full"
-          />
-
-
-
-          <input
-            value={location}
-            onChange={(e) =>
-              setLocation(e.target.value)
-            }
-            placeholder="Location"
-            className="border p-2 w-full"
-          />
-
-
-        </form>
+        </section>
 
 
 
 
 
+        {/* Profile Header */}
+
+        <ProfileHeader
+
+          profile={profile}
+
+          skillsCount={skills.length}
+
+          educationCount={education.length}
+
+          experienceCount={workExperience.length}
+
+          certificationCount={certifications.length}
+
+        />
 
 
-        <section className="border rounded p-6 space-y-3">
-
-
-          <h2 className="font-bold text-xl">
-            Resume
-          </h2>
 
 
 
-          {
-            profile?.resume_url && (
 
-              <a
-                href={profile.resume_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
+        <div
+          className="
+            grid
+            gap-6
+            lg:grid-cols-[1.4fr_0.8fr]
+          "
+        >
+
+
+
+
+          {/* Main Column */}
+
+
+          <div
+            className="
+              space-y-6
+            "
+          >
+
+
+
+            <ProfileSection
+
+              title="Personal Information"
+
+            >
+
+
+              <form
+
+                onSubmit={handleSubmit}
+
+                className="
+                  space-y-5
+                "
+
               >
-                View Current Resume
-              </a>
-
-            )
-          }
 
 
 
-          <input
-            type="file"
-            accept=".pdf,.doc,.docx"
-            onChange={handleResumeUpload}
-            className="border p-2 w-full"
-          />
+                <div>
+
+
+                  <label
+
+                    className="
+                      block
+                      text-sm
+                      font-semibold
+                      text-gray-700
+                      mb-2
+                    "
+
+                  >
+
+                    Professional Headline
+
+                  </label>
 
 
 
-          {
-            uploadingResume && (
+                  <input
 
-              <p>
-                Uploading resume...
-              </p>
+                    value={headline}
 
-            )
-          }
-
-
-        </section>
-
-
-
-
-
-
-
-        <section className="border rounded p-6 space-y-3">
-
-
-          <h2 className="font-bold text-xl">
-            Skills
-          </h2>
-
-
-
-          {
-            skills.map(
-              (skill) => (
-
-                <div
-                  key={skill.id}
-                  className="flex justify-between"
-                >
-
-                  <span>
-                    {skill.name}
-                  </span>
-
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleDeleteSkill(
-                        skill.id,
+                    onChange={(e)=>
+                      setHeadline(
+                        e.target.value
                       )
                     }
-                    className="border px-2"
-                  >
-                    Delete
-                  </button>
 
-                </div>
+                    placeholder="Product Designer, Software Engineer..."
+
+                    className="
+                      w-full
+                      rounded-xl
+                      border
+                      border-gray-200
+                      bg-white
+                      px-4
+                      py-3
+                      text-sm
+                      outline-none
+                      transition
+                      focus:border-blue-500
+                      focus:ring-4
+                      focus:ring-blue-100
+                    "
+
+                  />
 
-              )
-            )
-          }
-
-
-
-          <input
-            value={skillName}
-            onChange={(e) =>
-              setSkillName(
-                e.target.value,
-              )
-            }
-            placeholder="Skill name"
-            className="border p-2 w-full"
-          />
-
-
-
-          <button
-            type="button"
-            onClick={handleAddSkill}
-            className="border px-3 py-1"
-          >
-            Add Skill
-          </button>
-
-
-        </section>
-
-
-
-
-
-
-
-
-        <section className="border rounded p-6 space-y-3">
-
-
-          <h2 className="font-bold text-xl">
-            Education
-          </h2>
-
-
-
-          {
-            education.map(
-              (item) => (
-
-                <div
-                  key={item.id}
-                  className="border p-3 space-y-1"
-                >
-
-                  <p className="font-bold">
-                    {item.degree}
-                  </p>
-
-
-                  <p>
-                    {item.institution}
-                  </p>
-
-
-                  {
-                    item.field_of_study && (
-
-                      <p>
-                        {item.field_of_study}
-                      </p>
-
-                    )
-                  }
-
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleDeleteEducation(
-                        item.id,
-                      )
-                    }
-                    className="border px-2 py-1"
-                  >
-                    Delete
-                  </button>
-
-                </div>
-
-              )
-            )
-          }
-
-
-
-
-
-          <input
-            placeholder="Institution"
-            value={educationForm.institution}
-            onChange={(e) =>
-              setEducationForm({
-                ...educationForm,
-                institution:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
-
-
-
-          <input
-            placeholder="Degree"
-            value={educationForm.degree}
-            onChange={(e) =>
-              setEducationForm({
-                ...educationForm,
-                degree:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
-
-
-
-          <input
-            placeholder="Field of study"
-            value={educationForm.field_of_study}
-            onChange={(e) =>
-              setEducationForm({
-                ...educationForm,
-                field_of_study:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
-
-
-
-          <input
-            placeholder="Start year"
-            type="number"
-            value={educationForm.start_year}
-            onChange={(e) =>
-              setEducationForm({
-                ...educationForm,
-                start_year:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
-
-
-
-          <input
-            placeholder="End year"
-            type="number"
-            value={educationForm.end_year}
-            onChange={(e) =>
-              setEducationForm({
-                ...educationForm,
-                end_year:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
-
-
-
-          <button
-            type="button"
-            onClick={handleAddEducation}
-            className="border px-3 py-1"
-          >
-            Add Education
-          </button>
-
-
-        </section>
-
-
-
-
-
-
-
-        <section className="border rounded p-6 space-y-3">
-
-
-          <h2 className="font-bold text-xl">
-            Work Experience
-          </h2>
-
-
-
-          {
-            workExperience.map(
-              (item) => (
-
-                <div
-                  key={item.id}
-                  className="border p-3 space-y-1"
-                >
-
-                  <p className="font-bold">
-                    {item.role}
-                  </p>
-
-
-                  <p>
-                    {item.company_name}
-                  </p>
-
-
-
-                  {
-                    item.description && (
-
-                      <p>
-                        {item.description}
-                      </p>
-
-                    )
-                  }
-
-
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleDeleteExperience(
-                        item.id,
-                      )
-                    }
-                    className="border px-2 py-1"
-                  >
-                    Delete
-                  </button>
 
 
                 </div>
 
-              )
-            )
-          }
 
 
 
 
-          <input
-            placeholder="Company name"
-            value={experienceForm.company_name}
-            onChange={(e) =>
-              setExperienceForm({
-                ...experienceForm,
-                company_name:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
+                <div>
+
+
+                  <label
+
+                  className="
+                  block
+                  text-sm
+                  font-semibold
+                  text-gray-700
+                  mb-2
+                  "
+
+                  >
+
+                  About You
+
+                  </label>
 
 
 
-          <input
-            placeholder="Role"
-            value={experienceForm.role}
-            onChange={(e) =>
-              setExperienceForm({
-                ...experienceForm,
-                role:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
+                  <textarea
 
+                    value={bio}
 
-
-          <textarea
-            placeholder="Description"
-            value={experienceForm.description}
-            onChange={(e) =>
-              setExperienceForm({
-                ...experienceForm,
-                description:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
-
-
-
-          <button
-            type="button"
-            onClick={handleAddExperience}
-            className="border px-3 py-1"
-          >
-            Add Experience
-          </button>
-
-
-        </section>
-
-
-
-
-
-
-
-        <section className="border rounded p-6 space-y-3">
-
-
-          <h2 className="font-bold text-xl">
-            Certifications
-          </h2>
-
-
-
-          {
-            certifications.map(
-              (item) => (
-
-                <div
-                  key={item.id}
-                  className="border p-3 space-y-1"
-                >
-
-                  <p className="font-bold">
-                    {item.name}
-                  </p>
-
-
-                  {
-                    item.issuer && (
-
-                      <p>
-                        {item.issuer}
-                      </p>
-
-                    )
-                  }
-
-
-                  {
-                    item.issued_year && (
-
-                      <p>
-                        {item.issued_year}
-                      </p>
-
-                    )
-                  }
-
-
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleDeleteCertification(
-                        item.id,
+                    onChange={(e)=>
+                      setBio(
+                        e.target.value
                       )
                     }
-                    className="border px-2 py-1"
-                  >
-                    Delete
-                  </button>
+
+                    placeholder="Tell employers about yourself..."
+
+                    rows={5}
+
+                    className="
+                      w-full
+                      rounded-xl
+                      border
+                      border-gray-200
+                      bg-white
+                      px-4
+                      py-3
+                      text-sm
+                      outline-none
+                      resize-none
+                      transition
+                      focus:border-blue-500
+                      focus:ring-4
+                      focus:ring-blue-100
+                    "
+
+                  />
+
 
 
                 </div>
 
-              )
-            )
-          }
+
+
+
+
+                <div>
+
+
+                  <label
+
+                    className="
+                      block
+                      text-sm
+                      font-semibold
+                      text-gray-700
+                      mb-2
+                    "
+
+                  >
+
+                    Location
+
+                  </label>
+
+
+
+                  <input
+
+                    value={location}
+
+                    onChange={(e)=>
+                      setLocation(
+                        e.target.value
+                      )
+                    }
+
+                    placeholder="City, Country"
+
+                    className="
+                      w-full
+                      rounded-xl
+                      border
+                      border-gray-200
+                      bg-white
+                      px-4
+                      py-3
+                      text-sm
+                      outline-none
+                      transition
+                      focus:border-blue-500
+                      focus:ring-4
+                      focus:ring-blue-100
+                    "
+
+                  />
+
+
+
+                </div>
 
 
 
 
 
-          <input
-            placeholder="Certification name"
-            value={certificationForm.name}
-            onChange={(e) =>
-              setCertificationForm({
-                ...certificationForm,
-                name:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
+                <Button
+
+                  type="submit"
+
+                  className="
+                    bg-blue-600
+                    hover:bg-blue-700
+                    px-8
+                  "
+
+                >
+
+                  Save Profile
+
+                </Button>
 
 
 
-          <input
-            placeholder="Issuer"
-            value={certificationForm.issuer}
-            onChange={(e) =>
-              setCertificationForm({
-                ...certificationForm,
-                issuer:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
+              </form>
 
 
 
-          <input
-            placeholder="Issued year"
-            type="number"
-            value={certificationForm.issued_year}
-            onChange={(e) =>
-              setCertificationForm({
-                ...certificationForm,
-                issued_year:e.target.value,
-              })
-            }
-            className="border p-2 w-full"
-          />
+            </ProfileSection>
 
 
 
-          <button
-            type="button"
-            onClick={handleAddCertification}
-            className="border px-3 py-1"
+
+
+
+            <WorkExperienceSection
+
+              workExperience={workExperience}
+
+              experienceForm={experienceForm}
+
+              setExperienceForm={setExperienceForm}
+
+              onAddExperience={handleAddExperience}
+
+              onDeleteExperience={handleDeleteExperience}
+
+            />
+
+
+
+
+
+
+            <EducationSection
+
+              education={education}
+
+              educationForm={educationForm}
+
+              setEducationForm={setEducationForm}
+
+              onAddEducation={handleAddEducation}
+
+              onDeleteEducation={handleDeleteEducation}
+
+            />
+
+
+
+
+
+          </div>
+
+
+
+
+
+
+
+
+          {/* Sidebar */}
+
+
+          <aside
+
+            className="
+              space-y-6
+            "
+
           >
-            Add Certification
-          </button>
 
 
-        </section>
+            <ResumeSection
+
+              resumeUrl={
+              profile?.resume_url ?? null
+              }
+
+              uploading={
+              uploadingResume
+              }
+
+              onUpload={
+              handleResumeUpload
+              }
+
+            />
 
 
-        <div className="mt-8">
 
-          <button
-            type="submit"
-            className="border px-4 py-2"
-          >
-            Save Profile
-          </button>
+
+
+            <SkillsSection
+
+              skills={skills}
+
+              skillName={skillName}
+
+              setSkillName={setSkillName}
+
+              onAddSkill={handleAddSkill}
+
+              onDeleteSkill={handleDeleteSkill}
+
+            />
+
+
+
+
+
+
+
+            <CertificationSection
+
+              certifications={certifications}
+
+              certificationForm={certificationForm}
+
+              setCertificationForm={setCertificationForm}
+
+              onAddCertification={handleAddCertification}
+
+              onDeleteCertification={handleDeleteCertification}
+
+            />
+
+
+
+
+
+          </aside>
+
+
 
         </div>
+
+
 
 
 
@@ -1493,31 +1375,47 @@ export default function CandidateProfilePage() {
         {
           error && (
 
-            <p className="text-red-600">
-              {error}
-            </p>
+            <Toast
+
+              message={error}
+
+              type="error"
+
+            />
 
           )
+
         }
+
+
 
 
 
         {
           message && (
 
-            <p>
-              {message}
-            </p>
+            <Toast
+
+              message={message}
+
+              type="success"
+
+            />
 
           )
+
         }
+
+
 
 
 
       </div>
 
 
-    </main>
+
+    </PageContainer>
+
 
   );
 

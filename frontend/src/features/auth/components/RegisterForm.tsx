@@ -17,6 +17,8 @@ import {
   getErrorMessage,
 } from "../../../utils/error";
 
+import Button from "../../../components/ui/Button";
+
 
 export default function RegisterForm() {
   const { register } = useAuth();
@@ -81,104 +83,256 @@ export default function RegisterForm() {
 
 
   return (
+
     <form
       onSubmit={handleSubmit}
-      className="space-y-4"
+      className="space-y-5"
     >
 
+
+
       <div>
-        <label>
-          Name
+
+        <label
+          className="
+            block
+            font-medium
+            mb-2
+          "
+        >
+          Full Name
         </label>
 
+
         <input
+
           value={name}
+
           onChange={(e) =>
-            setName(e.target.value)
+            setName(
+              e.target.value,
+            )
           }
+
           required
-          className="border p-2 w-full"
+
+          placeholder="Your name"
+
+          className="
+            w-full
+            border
+            rounded-lg
+            px-4
+            py-3
+            focus:outline-none
+            focus:ring-2
+            focus:ring-red-500
+          "
+
         />
+
       </div>
 
 
+
+
+
+
       <div>
-        <label>
+
+        <label
+          className="
+            block
+            font-medium
+            mb-2
+          "
+        >
           Email
         </label>
 
+
         <input
+
           type="email"
+
           value={email}
+
           onChange={(e) =>
-            setEmail(e.target.value)
+            setEmail(
+              e.target.value,
+            )
           }
+
           required
-          className="border p-2 w-full"
+
+          placeholder="you@example.com"
+
+          className="
+            w-full
+            border
+            rounded-lg
+            px-4
+            py-3
+            focus:outline-none
+            focus:ring-2
+            focus:ring-red-500
+          "
+
         />
+
       </div>
 
 
+
+
+
+
       <div>
-        <label>
+
+        <label
+          className="
+            block
+            font-medium
+            mb-2
+          "
+        >
           Password
         </label>
 
+
         <input
+
           type="password"
+
           value={password}
+
           onChange={(e) =>
-            setPassword(e.target.value)
+            setPassword(
+              e.target.value,
+            )
           }
+
           required
-          className="border p-2 w-full"
+
+          placeholder="Create a password"
+
+          className="
+            w-full
+            border
+            rounded-lg
+            px-4
+            py-3
+            focus:outline-none
+            focus:ring-2
+            focus:ring-red-500
+          "
+
         />
+
       </div>
 
 
+
+
+
+
+
       <div>
-        <label>
+
+        <label
+          className="
+            block
+            font-medium
+            mb-2
+          "
+        >
           Account Type
         </label>
 
+
         <select
+
           value={role}
+
           onChange={(e) =>
             setRole(
-              e.target.value as UserRole
+              e.target.value as UserRole,
             )
           }
-          className="border p-2 w-full"
+
+          className="
+            w-full
+            border
+            rounded-lg
+            px-4
+            py-3
+            focus:outline-none
+            focus:ring-2
+            focus:ring-red-500
+          "
+
         >
+
           <option value="candidate">
             Candidate
           </option>
+
 
           <option value="employer">
             Employer
           </option>
 
+
         </select>
+
+
       </div>
 
 
-      {error && (
-        <p className="text-red-500">
-          {error}
-        </p>
-      )}
 
 
-      <button
+
+
+      {
+        error && (
+
+          <p
+            className="
+              text-red-600
+              text-sm
+            "
+          >
+
+            {error}
+
+          </p>
+
+        )
+      }
+
+
+
+
+
+
+
+      <Button
         type="submit"
         disabled={loading}
-        className="border px-4 py-2"
+        className="w-full"
       >
-        {loading
-          ? "Creating account..."
-          : "Register"}
-      </button>
+
+        {
+          loading
+            ? "Creating account..."
+            : "Create Account"
+        }
+
+      </Button>
+
+
 
     </form>
+
   );
 }

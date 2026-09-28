@@ -28,10 +28,31 @@ import type {
 
 import ConfirmModal from "../components/ui/ConfirmModal";
 
+import CandidateSummary from "../components/application/CandidateSummary";
+import SkillsCard from "../components/application/SkillsCard";
+import EducationCard from "../components/application/EducationCard";
+import ExperienceCard from "../components/application/ExperienceCard";
+import CertificationCard from "../components/application/CertificationCard";
+import ResumeCard from "../components/application/ResumeCard";
+import ApplicationStatusCard from "../components/application/ApplicationStatusCard";
+
+
+import PageContainer from "../components/layout/PageContainer";
+
+import Button from "../components/ui/Button";
+
+import LoadingState from "../components/ui/LoadingState";
+
+import EmptyState from "../components/ui/EmptyState";
+
+import Card from "../components/ui/Card";
+
 
 import {
   getErrorMessage,
 } from "../utils/error";
+
+
 
 
 
@@ -44,8 +65,9 @@ type ApplicationStatus =
 
 
 
+
 function formatStatus(
-  status: string,
+  status:string,
 ) {
 
   return (
@@ -55,6 +77,8 @@ function formatStatus(
   );
 
 }
+
+
 
 
 
@@ -81,6 +105,7 @@ export default function EmployerApplicationDetails() {
 
 
 
+
   const [
     application,
     setApplication,
@@ -98,6 +123,13 @@ export default function EmployerApplicationDetails() {
 
 
   const [
+    error,
+    setError,
+  ] = useState("");
+
+
+
+  const [
     selectedStatus,
     setSelectedStatus,
   ] = useState<ApplicationStatus | null>(
@@ -105,11 +137,6 @@ export default function EmployerApplicationDetails() {
   );
 
 
-
-  const [
-    error,
-    setError,
-  ] = useState("");
 
 
 
@@ -121,7 +148,6 @@ export default function EmployerApplicationDetails() {
     if (!token || !id) {
       return;
     }
-
 
 
     try {
@@ -138,7 +164,7 @@ export default function EmployerApplicationDetails() {
 
 
 
-    } catch (error) {
+    } catch(error) {
 
 
       setError(
@@ -161,12 +187,18 @@ export default function EmployerApplicationDetails() {
 
 
 
+
+
   useEffect(() => {
+
 
     loadApplication();
 
-  }, [token, id]);
 
+  }, [
+    token,
+    id,
+  ]);
 
 
 
@@ -175,14 +207,13 @@ export default function EmployerApplicationDetails() {
 
 
   async function changeStatus(
-    status: ApplicationStatus,
+    status:ApplicationStatus,
   ) {
 
 
     if (!token || !id) {
       return;
     }
-
 
 
     try {
@@ -202,7 +233,7 @@ export default function EmployerApplicationDetails() {
 
 
 
-    } catch (error) {
+    } catch(error) {
 
 
       setError(
@@ -221,16 +252,18 @@ export default function EmployerApplicationDetails() {
 
 
 
-  if (loading) {
+  if(loading){
 
 
     return (
 
-      <p className="p-8">
+      <PageContainer>
 
-        Loading application...
+        <LoadingState
+          message="Loading application..."
+        />
 
-      </p>
+      </PageContainer>
 
     );
 
@@ -240,18 +273,53 @@ export default function EmployerApplicationDetails() {
 
 
 
-  if (!application) {
+
+
+  if(!application){
 
 
     return (
 
-      <p className="p-8">
+      <PageContainer>
 
-        Application not found
 
-      </p>
+        <EmptyState
+
+          title="Application not found"
+
+          description="
+            The application you are looking for does not exist.
+          "
+
+        />
+
+
+        <div className="mt-4">
+
+          <Button
+
+            variant="outline"
+
+            onClick={() =>
+              navigate(
+                "/employer/applications",
+              )
+            }
+
+          >
+
+            Back to Applications
+
+          </Button>
+
+
+        </div>
+
+
+      </PageContainer>
 
     );
+
 
   }
 
@@ -264,682 +332,461 @@ export default function EmployerApplicationDetails() {
 
   return (
 
-    <main className="min-h-screen p-8">
+
+    <PageContainer>
 
 
-    <div className="max-w-3xl mx-auto border rounded p-6">
+      <div
+        className="
+          max-w-7xl
+          mx-auto
+          space-y-6
+        "
+      >
 
 
-        <button
 
-        className="mb-6 border px-3 py-1 rounded"
 
-        onClick={() =>
+
+        <Button
+
+          variant="ghost"
+
+          className="
+            w-fit
+            px-0
+            text-slate-600
+            hover:bg-transparent
+            hover:text-blue-700
+          "
+
+          onClick={() =>
             navigate(
-            "/employer/applications",
+              "/employer/applications",
             )
-        }
+          }
 
         >
 
-        ← Back
+          ← Back to Applications
 
-        </button>
+        </Button>
 
 
 
 
 
-        <h1 className="text-3xl font-bold">
 
-        {application.candidate_name}
 
-        </h1>
 
+        <Card
 
+          className="
+            rounded-2xl
+            border-slate-200
+            shadow-sm
+          "
 
+        >
 
+          <div
+            className="
+              flex
+              flex-col
+              gap-6
+              lg:flex-row
+              lg:justify-between
+              lg:items-start
+            "
+          >
 
-        <div className="mt-6 space-y-2">
 
-
-        <p>
-
-            <strong>Email:</strong>{" "}
-
-            {application.candidate_email}
-
-        </p>
-
-
-
-        <p>
-
-            <strong>Applied For:</strong>{" "}
-
-            {application.job_title}
-
-        </p>
-
-
-        </div>
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-        <h2 className="font-bold text-xl">
-
-            Candidate Profile
-
-        </h2>
-
-
-
-        <div className="mt-3 space-y-2">
-
-
-            <p>
-
-            <strong>Headline:</strong>{" "}
-
-            {
-                application.candidate_headline
-                ||
-                "Not provided"
-            }
-
-            </p>
-
-
-
-
-            <p>
-
-            <strong>Location:</strong>{" "}
-
-            {
-                application.candidate_location
-                ||
-                "Not provided"
-            }
-
-            </p>
-
-
-
-
-            <p>
-
-            <strong>Bio:</strong>
-
-            </p>
-
-
-
-            <p className="whitespace-pre-line">
-
-            {
-                application.candidate_bio
-                ||
-                "Not provided"
-            }
-
-            </p>
-
-
-        </div>
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-        <h2 className="font-bold text-xl">
-
-            Skills
-
-        </h2>
-
-
-
-
-        {
-            application.skills.length === 0 ? (
-
-            <p className="mt-2">
-
-                No skills added
-
-            </p>
-
-            )
-            :
-            (
-
-            <ul className="mt-3 list-disc ml-6">
-
-                {
-                application.skills.map(
-                    (skill) => (
-
-                    <li key={skill}>
-
-                        {skill}
-
-                    </li>
-
-                    )
-                )
-                }
-
-            </ul>
-
-            )
-        }
-
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-        <h2 className="font-bold text-xl">
-
-            Education
-
-        </h2>
-
-
-
-
-        {
-            application.education.length === 0 ? (
-
-            <p className="mt-2">
-
-                No education added
-
-            </p>
-
-            )
-            :
-            (
-
-            <div className="mt-3 space-y-3">
-
-
-                {
-                application.education.map(
-                    (item, index) => (
-
-                    <div
-                        key={index}
-                        className="border rounded p-3"
-                    >
-
-
-                        <p className="font-bold">
-
-                        {item.degree}
-
-                        </p>
-
-
-
-                        <p>
-
-                        {item.institution}
-
-                        </p>
-
-
-
-                        {
-                        item.field_of_study &&
-                        (
-
-                            <p>
-
-                            {item.field_of_study}
-
-                            </p>
-
-                        )
-                        }
-
-
-
-                        {
-                        (item.start_year ||
-                        item.end_year) &&
-                        (
-
-                            <p>
-
-                            {item.start_year}
-                            {" - "}
-                            {item.end_year}
-
-                            </p>
-
-                        )
-                        }
-
-
-
-                    </div>
-
-                    )
-                )
-                }
-
-
-            </div>
-
-            )
-        }
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-        <h2 className="font-bold text-xl">
-
-            Work Experience
-
-        </h2>
-
-
-
-
-        {
-            application.work_experience.length === 0 ? (
-
-            <p className="mt-2">
-
-                No work experience added
-
-            </p>
-
-            )
-            :
-            (
-
-            <div className="mt-3 space-y-3">
-
-
-                {
-                application.work_experience.map(
-                    (item, index) => (
-
-                    <div
-                        key={index}
-                        className="border rounded p-3"
-                    >
-
-
-                        <p className="font-bold">
-
-                        {item.role}
-
-                        </p>
-
-
-
-                        <p>
-
-                        {item.company_name}
-
-                        </p>
-
-
-
-                        {
-                        item.description &&
-                        (
-
-                            <p className="mt-2">
-
-                            {item.description}
-
-                            </p>
-
-                        )
-                        }
-
-
-                    </div>
-
-                    )
-                )
-                }
-
-
-            </div>
-
-            )
-        }
-
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-        <h2 className="font-bold text-xl">
-
-            Certifications
-
-        </h2>
-
-
-
-
-        {
-            application.certifications.length === 0 ? (
-
-            <p className="mt-2">
-
-                No certifications added
-
-            </p>
-
-            )
-            :
-            (
-
-            <ul className="mt-3 list-disc ml-6">
-
-
-                {
-                application.certifications.map(
-                    (cert, index) => (
-
-                    <li key={index}>
-
-                        {cert.name}
-
-                        {
-                        cert.issuer &&
-                        ` - ${cert.issuer}`
-                        }
-
-                    </li>
-
-                    )
-                )
-                }
-
-
-            </ul>
-
-            )
-        }
-
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
-
-
-        <h2 className="font-bold text-xl">
-
-            Resume
-
-        </h2>
-
-
-
-
-        {
-            application.resume_url ? (
-
-            <a
-
-                href={
-                application.resume_url
-                }
-
-                target="_blank"
-
-                rel="noopener noreferrer"
-
-                className="inline-block mt-3 border px-4 py-2 rounded"
-
+            <div
+              className="
+                flex
+                items-start
+                gap-5
+              "
             >
 
-                View Resume
 
-            </a>
+              <div
+                className="
+                  flex
+                  size-20
+                  shrink-0
+                  items-center
+                  justify-center
+                  rounded-full
+                  bg-blue-100
+                  text-2xl
+                  font-bold
+                  text-blue-700
+                "
+              >
 
-
-            )
-            :
-            (
-
-            <p className="mt-2">
-
-                No resume uploaded
-
-            </p>
-
-            )
-        }
-
-
-        </section>
-
-
-
-
-
-
-
-
-
-        <section className="mt-8">
+                {
+                  application.candidate_name
+                    .split(" ")
+                    .map(
+                      item =>
+                        item[0]
+                    )
+                    .join("")
+                    .slice(0,2)
+                }
 
 
-        <h2 className="font-bold text-xl">
-
-            Cover Letter
-
-        </h2>
+              </div>
 
 
 
 
-        <p className="mt-2 whitespace-pre-line">
-
-            {
-            application.cover_letter
-            ||
-            "No cover letter provided"
-            }
-
-        </p>
+              <div>
 
 
-        </section>
+                <p
+                  className="
+                    text-sm
+                    font-semibold
+                    text-blue-700
+                  "
+                >
+
+                  Candidate
+
+                </p>
 
 
+                <h1
+                  className="
+                    mt-1
+                    text-3xl
+                    font-bold
+                    tracking-tight
+                  "
+                >
 
+                  {
+                    application.candidate_name
+                  }
 
-
-
-
-
-
-        <section className="mt-8">
-
-
-        <h2 className="font-bold text-xl">
-
-            Application Status
-
-        </h2>
-
-
-
-
-        <p className="mt-2">
-
-            {
-            formatStatus(
-                application.status,
-            )
-            }
-
-        </p>
+                </h1>
 
 
 
+                <p
+                  className="
+                    mt-2
+                    text-slate-600
+                  "
+                >
+
+                  {
+                    application.candidate_headline
+                  }
+
+                </p>
 
 
-        <select
-
-            className="border rounded px-3 py-2 mt-3"
-
-            value={
-            selectedStatus
-            ??
-            application.status
-            }
+              </div>
 
 
-            disabled={
-            application.status === "accepted"
-            ||
-            application.status === "rejected"
-            }
+
+            </div>
 
 
-            onChange={(event) =>
-            setSelectedStatus(
-                event.target.value as ApplicationStatus,
-            )
-            }
 
+
+            <ApplicationStatusCard
+
+              status={
+                application.status
+              }
+
+            />
+
+
+          </div>
+
+
+        </Card>
+
+
+
+
+
+
+
+
+        <div
+          className="
+            grid
+            gap-6
+            lg:grid-cols-[minmax(0,1fr)_320px]
+          "
         >
 
 
-            <option value={application.status}>
 
-            {
-                formatStatus(
-                application.status,
-                )
-            }
-
-            </option>
-
-
-
-            {
-            application.status === "submitted"
-            &&
-            (
-
-                <option value="reviewing">
-
-                Reviewing
-
-                </option>
-
-            )
-            }
+          <div
+            className="
+              flex
+              flex-col
+              gap-6
+            "
+          >
 
 
 
 
+            <Card
+              className="
+                rounded-2xl
+                border-slate-200
+                shadow-sm
+              "
+            >
 
-            {
-            application.status === "reviewing"
-            &&
-            (
+              <h2
+                className="
+                  text-xl
+                  font-bold
+                "
+              >
 
-                <>
+                Application Management
 
-                <option value="accepted">
-
-                    Accepted
-
-                </option>
-
-
-                <option value="rejected">
-
-                    Rejected
-
-                </option>
+              </h2>
 
 
-                </>
+              <p
+                className="
+                  mt-2
+                  text-sm
+                  text-slate-600
+                "
+              >
 
-            )
-            }
+                Update the candidate's application progress.
+
+              </p>
 
 
 
-        </select>
+
+              <div
+                className="
+                  mt-6
+                  flex
+                  flex-wrap
+                  gap-3
+                "
+              >
+
+
+                {
+                  application.status === "submitted" && (
+
+                    <Button
+
+                      onClick={() =>
+                        setSelectedStatus(
+                          "reviewing",
+                        )
+                      }
+
+                    >
+
+                      Move to Reviewing
+
+                    </Button>
+
+                  )
+                }
 
 
 
-        </section>
+
+                {
+                  application.status === "reviewing" && (
+
+                    <>
 
 
+                      <Button
+
+                        onClick={() =>
+                          setSelectedStatus(
+                            "accepted",
+                          )
+                        }
+
+                      >
+
+                        Accept Candidate
+
+                      </Button>
+
+
+
+
+                      <Button
+
+                        variant="outline"
+
+                        onClick={() =>
+                          setSelectedStatus(
+                            "rejected",
+                          )
+                        }
+
+                      >
+
+                        Reject Candidate
+
+                      </Button>
+
+
+                    </>
+
+                  )
+                }
+
+
+
+                {
+                  application.status !== "submitted"
+                  &&
+                  application.status !== "reviewing"
+                  &&
+                  (
+
+                    <p
+                      className="
+                        text-slate-600
+                      "
+                    >
+
+                      This application has reached a final status.
+
+                    </p>
+
+                  )
+                }
+
+
+              </div>
+
+
+            </Card>
+
+
+
+
+
+
+            <CandidateSummary
+
+              name={
+                application.candidate_name
+              }
+
+              email={
+                application.candidate_email
+              }
+
+              headline={
+                application.candidate_headline
+              }
+
+              location={
+                application.candidate_location
+              }
+
+              bio={
+                application.candidate_bio
+              }
+
+            />
+
+
+
+
+
+            <SkillsCard
+
+              skills={
+                application.skills
+              }
+
+            />
+
+
+
+
+
+            <ExperienceCard
+
+              experiences={
+                application.work_experience
+              }
+
+            />
+
+
+          </div>
+
+
+
+
+
+
+
+
+          <aside
+            className="
+              flex
+              flex-col
+              gap-6
+            "
+          >
+
+
+            <EducationCard
+
+              education={
+                application.education
+              }
+
+            />
+
+
+
+            <CertificationCard
+
+              certifications={
+                application.certifications
+              }
+
+            />
+
+
+
+            <ResumeCard
+
+              resumeUrl={
+                application.resume_url
+              }
+
+            />
+
+
+          </aside>
+
+
+
+        </div>
 
 
 
@@ -947,22 +794,28 @@ export default function EmployerApplicationDetails() {
 
 
         {
-        error
-        &&
-        (
+          error && (
 
-            <p className="mt-6 text-red-600">
+            <Card>
 
-            {error}
+              <p
+                className="
+                  text-red-600
+                "
+              >
 
-            </p>
+                {error}
 
-        )
+              </p>
+
+            </Card>
+
+          )
         }
 
 
 
-    </div>
+      </div>
 
 
 
@@ -970,50 +823,47 @@ export default function EmployerApplicationDetails() {
 
 
 
-
-
-    {
+      {
         selectedStatus
         &&
         (
 
-        <ConfirmModal
+          <ConfirmModal
 
 
             title="Update Application Status?"
 
 
-
             message={
-            `Change application status to ${formatStatus(selectedStatus)}?`
+              `Change application status to ${formatStatus(selectedStatus)}?`
             }
-
 
 
             onCancel={() =>
-            setSelectedStatus(null)
+              setSelectedStatus(null)
             }
-
 
 
             onConfirm={() =>
-            changeStatus(
+              changeStatus(
                 selectedStatus,
-            )
+              )
             }
 
 
-        />
+          />
 
         )
-    }
+      }
 
 
 
 
 
-    </main>
+    </PageContainer>
+
 
   );
+
 
 }

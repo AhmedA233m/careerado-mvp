@@ -3,6 +3,7 @@ import {
   useState,
 } from "react";
 
+
 import {
   Link,
 } from "react-router-dom";
@@ -27,6 +28,18 @@ import type {
 
 import ConfirmModal from "../components/ui/ConfirmModal";
 
+import Card from "../components/ui/Card";
+
+import Badge from "../components/ui/Badge";
+
+import EmptyState from "../components/ui/EmptyState";
+
+import LoadingState from "../components/ui/LoadingState";
+
+import PageContainer from "../components/layout/PageContainer";
+
+import Button from "../components/ui/Button";
+
 
 import {
   getErrorMessage,
@@ -34,6 +47,22 @@ import {
 
 
 
+
+
+
+
+
+function formatStatus(
+  status: string,
+) {
+
+  return (
+    status.charAt(0).toUpperCase()
+    +
+    status.slice(1)
+  );
+
+}
 
 
 export default function EmployerJobs() {
@@ -89,12 +118,15 @@ export default function EmployerJobs() {
 
 
 
+
+
   async function loadJobs() {
 
 
     if (!token) {
       return;
     }
+
 
 
     try {
@@ -107,6 +139,7 @@ export default function EmployerJobs() {
 
 
       setJobs(data);
+
 
 
     } catch(error) {
@@ -125,6 +158,7 @@ export default function EmployerJobs() {
 
     }
 
+
   }
 
 
@@ -136,7 +170,9 @@ export default function EmployerJobs() {
 
   useEffect(() => {
 
+
     loadJobs();
+
 
   }, [token]);
 
@@ -149,7 +185,7 @@ export default function EmployerJobs() {
 
 
   async function handlePublish(
-    id: string,
+    id:string,
   ) {
 
 
@@ -159,14 +195,29 @@ export default function EmployerJobs() {
 
 
 
-    await publishEmployerJob(
-      token,
-      id,
-    );
+    try {
+
+
+      await publishEmployerJob(
+        token,
+        id,
+      );
+
+
+      await loadJobs();
 
 
 
-    await loadJobs();
+    } catch(error) {
+
+
+      setError(
+        getErrorMessage(error),
+      );
+
+
+    }
+
 
   }
 
@@ -177,8 +228,9 @@ export default function EmployerJobs() {
 
 
 
+
   async function handleClose(
-    id: string,
+    id:string,
   ) {
 
 
@@ -188,14 +240,29 @@ export default function EmployerJobs() {
 
 
 
-    await closeEmployerJob(
-      token,
-      id,
-    );
+    try {
+
+
+      await closeEmployerJob(
+        token,
+        id,
+      );
+
+
+      await loadJobs();
 
 
 
-    await loadJobs();
+    } catch(error) {
+
+
+      setError(
+        getErrorMessage(error),
+      );
+
+
+    }
+
 
   }
 
@@ -208,15 +275,20 @@ export default function EmployerJobs() {
 
 
   function getSelectedJobStatus(
-    id: string | null,
+    id:string | null,
   ) {
+
 
     return jobs.find(
       (job) =>
         job.id === id,
     )?.status;
 
+
   }
+
+
+
 
 
 
@@ -226,13 +298,19 @@ export default function EmployerJobs() {
 
   if (loading) {
 
+
     return (
 
-      <p>
-        Loading jobs...
-      </p>
+      <PageContainer>
+
+        <LoadingState
+          message="Loading jobs..."
+        />
+
+      </PageContainer>
 
     );
+
 
   }
 
@@ -242,23 +320,241 @@ export default function EmployerJobs() {
 
 
 
+
+
   return (
 
-    <main className="min-h-screen p-8">
+    <PageContainer>
+
+      <div
+        className="
+          max-w-6xl
+          mx-auto
+          space-y-8
+        "
+      >
 
 
-      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+
+        <section
+          className="
+            bg-white
+            border
+            border-slate-200
+            rounded-2xl
+            p-8
+            shadow-sm
+            flex
+            flex-col
+            gap-6
+            md:flex-row
+            md:items-center
+            md:justify-between
+          "
+        >
+
+          <div>
+
+            <p
+              className="
+                text-sm
+                font-semibold
+                text-blue-700
+                mb-2
+              "
+            >
+              Employer workspace
+            </p>
+
+
+            <h1
+              className="
+                text-4xl
+                font-bold
+                tracking-tight
+              "
+            >
+              Manage Job Postings
+            </h1>
+
+
+            <p
+              className="
+                mt-3
+                text-gray-600
+                max-w-xl
+              "
+            >
+              Create, publish, and manage opportunities
+              for candidates on Careerado.
+            </p>
+
+
+          </div>
+
+
+
+          <Link
+            to="/employer/jobs/create"
+          >
+
+            <Button
+              className="
+                bg-blue-700
+                hover:bg-blue-800
+                w-full
+                md:w-auto
+              "
+            >
+
+              Create Job
+
+            </Button>
+
+
+          </Link>
+
+
+
+        </section>
+
+
+
+
+
+        {/* Stats */}
+
+        <section
+          className="
+            grid
+            grid-cols-1
+            sm:grid-cols-4
+            gap-4
+          "
+        >
+
+
+          <Card>
+            <p className="text-gray-500">
+              Total Jobs
+            </p>
+
+            <p
+              className="
+                text-4xl
+                font-bold
+                mt-3
+              "
+            >
+              {jobs.length}
+            </p>
+
+          </Card>
+
+
+
+
+          <Card>
+
+            <p className="text-gray-500">
+              Published
+            </p>
+
+            <p
+              className="
+                text-4xl
+                font-bold
+                mt-3
+                text-emerald-600
+              "
+            >
+              {
+                jobs.filter(
+                  (job)=>
+                  job.status==="published"
+                ).length
+              }
+            </p>
+
+          </Card>
+
+
+
+
+          <Card>
+
+            <p className="text-gray-500">
+              Drafts
+            </p>
+
+            <p
+              className="
+                text-4xl
+                font-bold
+                mt-3
+                text-amber-600
+              "
+            >
+              {
+                jobs.filter(
+                  (job)=>
+                  job.status==="draft"
+                ).length
+              }
+            </p>
+
+          </Card>
+
+
+
+
+          <Card>
+
+            <p className="text-gray-500">
+              Closed
+            </p>
+
+            <p
+              className="
+                text-4xl
+                font-bold
+                mt-3
+                text-slate-600
+              "
+            >
+              {
+                jobs.filter(
+                  (job)=>
+                  job.status==="closed"
+                ).length
+              }
+            </p>
+
+          </Card>
+
+
+        </section>
+
+
+
 
 
 
         {
           error && (
 
-            <div className="border p-3 rounded mb-6">
+            <Card>
 
-              {error}
+              <p
+                className="
+                  text-red-600
+                "
+              >
+                {error}
+              </p>
 
-            </div>
+            </Card>
 
           )
         }
@@ -267,164 +563,306 @@ export default function EmployerJobs() {
 
 
 
-        <div className="flex justify-between items-center">
 
 
-          <h1 className="text-3xl font-bold">
-            My Jobs
-          </h1>
+        {/* Jobs List */}
 
 
-
-
-
-          <Link
-            to="/employer/jobs/create"
-            className="border px-4 py-2 rounded"
-          >
-            Create Job
-          </Link>
+        <section
+          className="
+            space-y-5
+          "
+        >
 
 
 
-        </div>
+        {
+          jobs.length === 0
+
+          ?
+
+          (
+
+            <EmptyState
+
+              title="No job postings yet"
+
+              description="
+                Create your first job posting
+                and start receiving applications.
+              "
+
+            />
+
+          )
+
+          :
+
+          (
+
+            jobs.map(
+
+              (job)=>(
 
 
+                <Card
+
+                  key={job.id}
+
+                  className="
+                    border-slate-200
+                    hover:shadow-md
+                    transition
+                  "
+
+                >
 
 
+                  <div
 
+                    className="
+                      flex
+                      flex-col
+                      gap-6
+                      md:flex-row
+                      md:justify-between
+                    "
 
-
-
-
-        <div className="mt-8 space-y-4">
-
-
-          {
-            jobs.map((job) => (
-
-
-              <div
-                key={job.id}
-                className="border rounded p-5"
-              >
-
-
-
-                <h2 className="text-xl font-bold">
-                  {job.title}
-                </h2>
-
-
-
-
-
-                <p>
-                  Status:
-                  {" "}
-                  {job.status}
-                </p>
-
-
-
-
-
-                <p>
-                  {job.location}
-                </p>
-
-
-
-
-
-
-
-                <div className="mt-4 flex gap-3">
-
-
-
-                  <Link
-                    to={`/employer/jobs/${job.id}/edit`}
-                    className="border px-3 py-1 rounded"
                   >
-                    Edit
-                  </Link>
 
 
 
+                    <div
+                      className="
+                        flex-1
+                      "
+                    >
+
+
+                      <h2
+                        className="
+                          text-xl
+                          font-bold
+                        "
+                      >
+
+                        <Link
+                          to={`/employer/jobs/${job.id}/edit`}
+                        >
+
+                          {job.title}
+
+                        </Link>
+
+
+                      </h2>
 
 
 
-                  {
-                    (
-                      job.status === "draft" ||
-                      job.status === "closed"
-                    ) && (
+                      <p
+                        className="
+                          mt-2
+                          text-gray-600
+                        "
+                      >
+
+                        📍 {job.location || "Remote"}
+
+                      </p>
 
 
-                      <button
-                        className="border px-3 py-1 rounded"
-                        onClick={() =>
-                          setJobToPublish(job.id)
-                        }
+
+                      <p
+                        className="
+                          mt-1
+                          text-sm
+                          text-gray-500
+                        "
                       >
 
                         {
-                          job.status === "closed"
-                            ? "Republish"
-                            : "Publish"
+                          formatStatus(
+                            job.employment_type
+                            .replace("_"," ")
+                          )
                         }
 
-                      </button>
-
-
-                    )
-                  }
+                      </p>
 
 
 
 
+                      {
+                        job.description && (
+
+                          <p
+                            className="
+                              mt-4
+                              text-sm
+                              text-gray-600
+                              line-clamp-2
+                            "
+                          >
+
+                            {job.description}
+
+                          </p>
+
+                        )
+                      }
 
 
 
-                  {
-                    job.status === "published" && (
+                    </div>
 
 
-                      <button
-                        className="border px-3 py-1 rounded"
-                        onClick={() =>
-                          setJobToClose(job.id)
+
+
+
+
+                    <div
+                      className="
+                        flex
+                        flex-col
+                        items-start
+                        md:items-end
+                        gap-4
+                      "
+                    >
+
+
+                      <Badge>
+
+                        {
+                          formatStatus(
+                            job.status
+                          )
                         }
+
+                      </Badge>
+
+
+
+
+                      <div
+                        className="
+                          flex
+                          flex-wrap
+                          gap-2
+                        "
                       >
 
-                        Close
 
-                      </button>
+                        <Link
+                          to={`/employer/jobs/${job.id}/edit`}
+                        >
 
+                          <Button
+                            variant="outline"
+                          >
 
-                    )
-                  }
+                            Edit
 
+                          </Button>
 
-
-
-                </div>
-
-
-
-
-
-              </div>
-
-
-            ))
-          }
+                        </Link>
 
 
 
-        </div>
 
+                        {
+                          (
+                            job.status==="draft"
+                            ||
+                            job.status==="closed"
+                          )
+
+                          &&
+
+                          (
+
+                            <Button
+
+                              onClick={() =>
+                                setJobToPublish(
+                                  job.id
+                                )
+                              }
+
+                            >
+
+                              {
+                                job.status==="closed"
+                                ?
+                                "Republish"
+                                :
+                                "Publish"
+                              }
+
+
+                            </Button>
+
+                          )
+
+                        }
+
+
+
+
+
+
+                        {
+                          job.status==="published"
+
+                          &&
+
+                          (
+
+                            <Button
+
+                              variant="outline"
+
+                              onClick={() =>
+                                setJobToClose(
+                                  job.id
+                                )
+                              }
+
+                            >
+
+                              Close
+
+                            </Button>
+
+                          )
+
+                        }
+
+
+                      </div>
+
+
+                    </div>
+
+
+
+                  </div>
+
+
+                </Card>
+
+
+              )
+
+            )
+
+          )
+
+        }
+
+
+
+        </section>
 
 
 
@@ -435,77 +873,33 @@ export default function EmployerJobs() {
 
 
 
-
-
-
-
-
       {
         jobToClose && (
 
-
           <ConfirmModal
-
 
             title="Close Job?"
 
-
-
-            message={
-              "Are you sure you want to close this job? Candidates will no longer be able to see or apply for it."
-            }
-
-
+            message="Candidates will no longer be able to apply."
 
             onCancel={() =>
               setJobToClose(null)
             }
 
+            onConfirm={async()=>{
 
+              await handleClose(
+                jobToClose
+              );
 
-
-
-            onConfirm={async () => {
-
-
-              try {
-
-
-                await handleClose(
-                  jobToClose,
-                );
-
-
-
-                setJobToClose(null);
-
-
-
-              } catch(error) {
-
-
-                setError(
-                  getErrorMessage(error),
-                );
-
-
-              }
-
-
+              setJobToClose(null);
 
             }}
 
-
-
           />
-
 
         )
       }
-
-
-
-
 
 
 
@@ -514,34 +908,26 @@ export default function EmployerJobs() {
       {
         jobToPublish && (
 
-
           <ConfirmModal
 
-
-
             title={
-              getSelectedJobStatus(
-                jobToPublish,
-              ) === "closed"
-                ? "Republish Job?"
-                : "Publish Job?"
+              getSelectedJobStatus(jobToPublish)
+              ===
+              "closed"
+
+              ?
+
+              "Republish Job?"
+
+              :
+
+              "Publish Job?"
             }
 
 
-
-
-            message={
-              getSelectedJobStatus(
-                jobToPublish,
-              ) === "closed"
-                ? "This will make the job visible to candidates again."
-                : "This will make the job visible to candidates and allow applications."
-            }
-
-
-
-
-
+            message="
+              This will make the job visible to candidates.
+            "
 
 
             onCancel={() =>
@@ -549,55 +935,25 @@ export default function EmployerJobs() {
             }
 
 
+            onConfirm={async()=>{
 
+              await handlePublish(
+                jobToPublish
+              );
 
-
-
-
-            onConfirm={async () => {
-
-
-              try {
-
-
-                await handlePublish(
-                  jobToPublish,
-                );
-
-
-
-                setJobToPublish(null);
-
-
-
-              } catch(error) {
-
-
-                setError(
-                  getErrorMessage(error),
-                );
-
-
-              }
-
-
+              setJobToPublish(null);
 
             }}
 
-
-
           />
-
 
         )
       }
 
 
 
+    </PageContainer>
 
-
-
-    </main>
 
   );
 

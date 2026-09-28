@@ -3,6 +3,7 @@ import {
   useState,
 } from "react";
 
+
 import {
   Link,
 } from "react-router-dom";
@@ -23,6 +24,40 @@ import type {
 } from "../features/employerApplications/types";
 
 
+import Card from "../components/ui/Card";
+
+import Badge from "../components/ui/Badge";
+
+import EmptyState from "../components/ui/EmptyState";
+
+import LoadingState from "../components/ui/LoadingState";
+
+import PageContainer from "../components/layout/PageContainer";
+
+import Button from "../components/ui/Button";
+
+import Toast from "../components/ui/Toast";
+
+
+import {
+  getErrorMessage,
+} from "../utils/error";
+
+
+
+
+
+function formatStatus(
+  status:string,
+) {
+
+  return (
+    status.charAt(0).toUpperCase()
+    +
+    status.slice(1)
+  );
+
+}
 
 
 export default function EmployerApplications() {
@@ -34,6 +69,7 @@ export default function EmployerApplications() {
 
 
 
+
   const [
     applications,
     setApplications,
@@ -41,10 +77,38 @@ export default function EmployerApplications() {
 
 
 
+
   const [
     loading,
     setLoading,
   ] = useState(true);
+
+
+
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+
+
+  const [
+    filter,
+    setFilter,
+  ] = useState("all");
+
+
+
+  const filteredApplications =
+    applications.filter(
+      (application) =>
+      filter === "all"
+      ||
+      application.status === filter
+    );
+
+
 
 
 
@@ -59,15 +123,35 @@ export default function EmployerApplications() {
 
 
 
-    const data =
-      await getEmployerApplications(
-        token,
+    try {
+
+
+      const data =
+        await getEmployerApplications(
+          token,
+        );
+
+
+      setApplications(data);
+
+
+
+    } catch(error) {
+
+
+      setError(
+        getErrorMessage(error),
       );
 
 
-    setApplications(data);
+    } finally {
 
-    setLoading(false);
+
+      setLoading(false);
+
+
+    }
+
 
   }
 
@@ -76,9 +160,29 @@ export default function EmployerApplications() {
 
 
 
+
   useEffect(() => {
 
-    loadApplications();
+  async function refresh() {
+    await loadApplications();
+  }
+
+  window.addEventListener(
+    "focus",
+    refresh,
+  );
+
+  loadApplications();
+
+
+  return () => {
+
+  window.removeEventListener(
+    "focus",
+    refresh,
+  );
+
+  };
 
   }, [token]);
 
@@ -89,14 +193,19 @@ export default function EmployerApplications() {
 
   if (loading) {
 
-    return (
-      <>
 
-        <p className="p-8">
-          Loading applications...
-        </p>
-      </>
+    return (
+
+      <PageContainer>
+
+        <LoadingState
+          message="Loading applications..."
+        />
+
+      </PageContainer>
+
     );
+
 
   }
 
@@ -108,100 +217,536 @@ export default function EmployerApplications() {
 
   return (
 
-    <>
-
-      <main className="min-h-screen p-8">
+    <PageContainer>
 
 
-        <div className="max-w-5xl mx-auto">
+      <div
+        className="
+          max-w-6xl
+          mx-auto
+          space-y-8
+        "
+      >
 
 
-          <h1 className="text-3xl font-bold">
-            Applications Received
+        <section
+          className="
+            bg-white
+            border
+            border-slate-200
+            rounded-2xl
+            shadow-sm
+            p-8
+          "
+        >
+
+
+          <p
+            className="
+              text-sm
+              font-semibold
+              text-blue-700
+              mb-2
+            "
+          >
+            Employer workspace
+          </p>
+
+
+
+          <h1
+            className="
+              text-4xl
+              font-bold
+              tracking-tight
+            "
+          >
+            Candidate Applications
           </h1>
 
 
 
-          <div className="mt-8 space-y-4">
+          <p
+            className="
+              mt-3
+              text-gray-600
+            "
+          >
+            Review candidates, manage hiring progress, and find the right talent for your open roles.
+          </p>
 
 
-            {
-              applications.length === 0 && (
+        </section>
 
-                <p>
-                  No applications received yet.
-                </p>
 
-              )
+
+
+
+
+        <section
+          className="
+            grid
+            grid-cols-2
+            lg:grid-cols-5
+            gap-4
+          "
+        >
+
+
+          <Card>
+
+            <p className="text-sm text-gray-500">
+              Total
+            </p>
+
+            <p
+              className="
+                text-3xl
+                font-bold
+                mt-2
+              "
+            >
+              {applications.length}
+            </p>
+
+          </Card>
+
+
+
+
+
+          <Card>
+
+            <p className="text-sm text-gray-500">
+              Submitted
+            </p>
+
+            <p className="
+              text-3xl
+              font-bold
+              mt-2
+              text-blue-700
+            ">
+
+              {
+                applications.filter(
+                  (a)=>a.status==="submitted"
+                ).length
+              }
+
+            </p>
+
+          </Card>
+
+
+
+
+
+
+          <Card>
+
+            <p className="text-sm text-gray-500">
+              Reviewing
+            </p>
+
+
+            <p
+              className="
+                text-3xl
+                font-bold
+                mt-2
+                text-amber-600
+              "
+            >
+
+              {
+                applications.filter(
+                  (a)=>a.status==="reviewing"
+                ).length
+              }
+
+            </p>
+
+
+          </Card>
+
+
+
+
+
+
+          <Card>
+
+            <p className="text-sm text-gray-500">
+              Accepted
+            </p>
+
+
+            <p
+              className="
+                text-3xl
+                font-bold
+                mt-2
+                text-emerald-600
+              "
+            >
+
+              {
+                applications.filter(
+                  (a)=>a.status==="accepted"
+                ).length
+              }
+
+            </p>
+
+          </Card>
+
+
+
+
+
+
+          <Card>
+
+            <p className="text-sm text-gray-500">
+              Rejected
+            </p>
+
+
+            <p
+              className="
+                text-3xl
+                font-bold
+                mt-2
+                text-gray-600
+              "
+            >
+
+              {
+                applications.filter(
+                  (a)=>a.status==="rejected"
+                ).length
+              }
+
+            </p>
+
+
+          </Card>
+
+
+        </section>
+
+
+
+
+
+
+
+        {
+          error && (
+
+            <Toast
+
+              message={error}
+
+              type="error"
+
+            />
+
+          )
+
+        }
+
+
+
+
+
+
+
+
+        <div
+          className="
+            flex
+            flex-wrap
+            gap-3
+          "
+        >
+
+
+          {
+            [
+              "all",
+              "submitted",
+              "reviewing",
+              "accepted",
+              "rejected"
+
+            ].map(status=>(
+
+
+              <Button
+
+                key={status}
+
+                variant={
+                  filter===status
+                  ?
+                  "primary"
+                  :
+                  "outline"
+                }
+
+
+                onClick={()=>setFilter(status)}
+
+              >
+
+                {
+                  formatStatus(status)
+                }
+
+
+              </Button>
+
+
+            ))
+
+          }
+
+
+        </div>
+
+
+
+
+
+
+
+
+
+        {
+          filteredApplications.length===0
+
+          ?
+
+          <EmptyState
+
+            title="No applications found"
+
+            description={
+              filter==="all"
+              ?
+              "Applications will appear here when candidates apply."
+              :
+              `No ${formatStatus(filter)} applications found.`
             }
 
+          />
 
 
+          :
+
+
+          <div
+            className="
+              space-y-5
+            "
+          >
 
 
             {
-              applications.map(
-                (application) => (
+              filteredApplications.map(
+                  (application)=>(
 
-                  <div
+
+                  <Card
+
                     key={application.id}
-                    className="border rounded p-5"
+
+                    className="
+                      border-slate-200
+                      shadow-sm
+                      hover:shadow-md
+                      transition
+                    "
+
+
                   >
 
 
-                    <h2 className="text-xl font-bold">
-                      {
-                        application.candidate_name
-                      }
-                    </h2>
-
-
-
-                    <p>
-                      Job:
-                      {" "}
-                      {
-                        application.job_title
-                      }
-                    </p>
-
-
-
-                    <p>
-                      Email:
-                      {" "}
-                      {
-                        application.candidate_email
-                      }
-                    </p>
-
-
-
-                    <p>
-                      Status:
-                      {" "}
-                      {
-                        application.status
-                      }
-                    </p>
-
-
-
-
-                    <Link
-                      to={`/employer/applications/${application.id}`}
-                      className="inline-block mt-4 border px-4 py-2 rounded"
+                    <div
+                      className="
+                        flex
+                        flex-col
+                        md:flex-row
+                        md:justify-between
+                        gap-5
+                      "
                     >
 
-                      View Application
-
-                    </Link>
 
 
-                  </div>
+                      <div
+                        className="
+                          space-y-3
+                        "
+                      >
+
+
+                        <div>
+
+                          <p
+                            className="
+                              text-sm
+                              text-gray-500
+                            "
+                          >
+                            Candidate
+                          </p>
+
+
+                          <h2
+                            className="
+                              text-2xl
+                              font-bold
+                            "
+                          >
+
+                            {application.candidate_name}
+
+                          </h2>
+
+
+                        </div>
+
+
+
+
+                        <p
+                          className="
+                            font-medium
+                          "
+                        >
+
+                          Applied for:
+
+                          {" "}
+
+                          {application.job_title}
+
+                        </p>
+
+
+
+
+                        <p
+                          className="
+                            text-gray-600
+                          "
+                        >
+
+                          {application.candidate_email}
+
+                        </p>
+
+
+
+
+                        <p
+                          className="
+                            text-sm
+                          text-gray-500
+                          "
+                        >
+
+                          Applied:
+
+                          {" "}
+
+                          {
+                            new Date(
+                              application.created_at
+                            )
+                            .toLocaleDateString()
+                          }
+
+
+                        </p>
+
+
+
+                      </div>
+
+
+
+
+
+
+
+                      <div
+                        className="
+                          flex
+                          flex-col
+                          items-start
+                          md:items-end
+                          gap-3
+                        "
+                      >
+
+
+
+                        <Badge>
+
+                          {
+                            formatStatus(
+                              application.status
+                            )
+                          }
+
+                        </Badge>
+
+
+
+
+
+                        <Link
+
+                          to={
+                          `/employer/applications/${application.id}`
+                          }
+
+                        >
+
+                          <Button
+
+                            variant="outline"
+
+                          >
+
+                            Review Candidate
+
+                          </Button>
+
+
+                        </Link>
+
+
+                      </div>
+
+
+
+
+                    </div>
+
+
+                  </Card>
+
+
 
                 )
+
               )
+
             }
 
 
@@ -209,15 +754,17 @@ export default function EmployerApplications() {
           </div>
 
 
-
-        </div>
-
-
-      </main>
+        }
 
 
-    </>
+
+
+      </div>
+
+
+    </PageContainer>
 
   );
+
 
 }

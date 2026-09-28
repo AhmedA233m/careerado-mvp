@@ -8,11 +8,12 @@ import {
 import { useAuth } from "./features/auth/AuthContext";
 
 import Navbar from "./components/layout/Navbar";
+import PublicNavbar from "./components/layout/PublicNavbar";
 
 
+import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-
 import CandidateDashboard from "./pages/CandidateDashboard";
 import EmployerDashboard from "./pages/EmployerDashboard";
 import CandidateProfile from "./pages/CandidateProfile";
@@ -39,6 +40,12 @@ function AppRoutes() {
   return (
 
     <Routes>
+
+
+      <Route
+        path="/"
+        element={<LandingPage />}
+      />
 
 
       <Route
@@ -205,6 +212,14 @@ function AppRoutes() {
       />
 
 
+      <Route
+        path="*"
+        element={
+          <LandingPage />
+        }
+      />
+
+
 
 
     </Routes>
@@ -228,9 +243,11 @@ function AppLayout() {
     <>
 
       {
-        isAuthenticated && (
+        isAuthenticated
+          ?
           <Navbar />
-        )
+          :
+          <PublicNavbar />
       }
 
 

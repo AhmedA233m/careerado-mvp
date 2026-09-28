@@ -35,6 +35,23 @@ import {
 } from "../utils/currency";
 
 
+import PageContainer from "../components/layout/PageContainer";
+
+import Card from "../components/ui/Card";
+
+import Button from "../components/ui/Button";
+
+import LoadingState from "../components/ui/LoadingState";
+
+import EmptyState from "../components/ui/EmptyState";
+
+import Toast from "../components/ui/Toast";
+
+import ConfirmModal from "../components/ui/ConfirmModal";
+
+
+
+
 
 
 
@@ -51,7 +68,10 @@ export default function SubscriptionDashboard() {
   const [
     subscription,
     setSubscription,
-  ] = useState<CurrentSubscription | null>(null);
+  ] = useState<CurrentSubscription | null>(
+    null,
+  );
+
 
 
 
@@ -62,10 +82,20 @@ export default function SubscriptionDashboard() {
 
 
 
+
+  const [
+    payments,
+    setPayments,
+  ] = useState<Payment[]>([]);
+
+
+
+
   const [
     loading,
     setLoading,
   ] = useState(true);
+
 
 
 
@@ -74,10 +104,25 @@ export default function SubscriptionDashboard() {
     setError,
   ] = useState("");
 
+
+
+
   const [
-    payments,
-    setPayments,
-  ] = useState<Payment[]>([]);
+    processingPlan,
+    setProcessingPlan,
+  ] = useState<string | null>(
+    null,
+  );
+
+
+
+
+  const [
+    showCancelConfirm,
+    setShowCancelConfirm,
+  ] = useState(false);
+
+
 
 
 
@@ -113,11 +158,19 @@ export default function SubscriptionDashboard() {
 
 
 
-      setSubscription(current);
+      setSubscription(
+        current,
+      );
 
-      setPlans(availablePlans);
 
-      setPayments(paymentHistory);
+      setPlans(
+        availablePlans,
+      );
+
+
+      setPayments(
+        paymentHistory,
+      );
 
 
 
@@ -137,7 +190,10 @@ export default function SubscriptionDashboard() {
 
     }
 
+
   }
+
+
 
 
 
@@ -151,18 +207,22 @@ export default function SubscriptionDashboard() {
     loadData();
 
 
+
     window.addEventListener(
       "focus",
       loadData,
     );
 
 
+
     return () => {
+
 
       window.removeEventListener(
         "focus",
         loadData,
       );
+
 
     };
 
@@ -176,8 +236,9 @@ export default function SubscriptionDashboard() {
 
 
 
+
   async function handleUpgrade(
-    planId: string,
+    planId:string,
   ) {
 
 
@@ -190,6 +251,12 @@ export default function SubscriptionDashboard() {
     try {
 
 
+      setProcessingPlan(
+        planId,
+      );
+
+
+
       const response =
         await createCheckout(
           planId,
@@ -197,8 +264,69 @@ export default function SubscriptionDashboard() {
         );
 
 
+
       window.location.href =
         response.checkout_url;
+
+
+
+    } catch(error) {
+
+
+      setError(
+        getErrorMessage(error),
+      );
+
+
+    } finally {
+
+
+      setProcessingPlan(
+        null,
+      );
+
+
+    }
+
+
+  }
+
+
+
+
+
+
+
+
+
+  async function handleCancel() {
+
+
+    if (!token) {
+      return;
+    }
+
+
+
+    try {
+
+
+      const updated =
+        await cancelSubscription(
+          token,
+        );
+
+
+
+      setSubscription(
+        updated,
+      );
+
+
+
+      setShowCancelConfirm(
+        false,
+      );
 
 
 
@@ -217,34 +345,6 @@ export default function SubscriptionDashboard() {
 
 
 
-  async function handleCancel() {
-
-
-    if (!token) {
-        return;
-    }
-
-
-
-    try {
-
-      const updated =
-        await cancelSubscription(token);  
-
-      setSubscription(updated);
-
-    } catch(error) {
-
-
-        setError(
-        getErrorMessage(error),
-        );
-
-
-    }
-
-    }
-
 
 
 
@@ -255,9 +355,19 @@ export default function SubscriptionDashboard() {
 
 
     return (
-      <p className="p-8">
-        Loading subscription...
-      </p>
+
+      <PageContainer>
+
+
+        <LoadingState
+
+          message="Loading subscription..."
+
+        />
+
+
+      </PageContainer>
+
     );
 
 
@@ -269,20 +379,108 @@ export default function SubscriptionDashboard() {
 
 
 
+
+
   return (
 
-    <main className="min-h-screen p-8">
+    <PageContainer>
 
 
-      <div className="max-w-6xl mx-auto">
+      <div
+        className="
+          max-w-6xl
+          mx-auto
+          space-y-8
+        "
+      >
 
 
+        <section
+          className="
+            flex
+            flex-col
+            gap-4
+            bg-white
+            border
+            rounded-2xl
+            shadow-sm
+            p-8
+          "
+        >
 
-        <h1 className="text-3xl font-bold">
 
-          Subscription Management
+          <div
+            className="
+              flex
+              items-center
+              gap-3
+            "
+          >
 
-        </h1>
+            <div
+              className="
+                flex
+                items-center
+                justify-center
+                w-12
+                h-12
+                rounded-2xl
+                bg-blue-600
+                text-white
+              "
+            >
+
+              💳
+
+            </div>
+
+
+            <div>
+
+              <p
+                className="
+                  text-sm
+                  font-semibold
+                  text-blue-600
+                "
+              >
+
+                Careerado for employers
+
+              </p>
+
+
+              <h1
+                className="
+                  text-4xl
+                  font-bold
+                "
+              >
+
+                Subscription Dashboard
+
+              </h1>
+
+
+            </div>
+
+
+          </div>
+
+
+          <p
+            className="
+              text-gray-600
+            "
+          >
+
+            Manage your hiring plan, billing, and subscription settings.
+
+          </p>
+
+
+        </section>
+
 
 
 
@@ -292,11 +490,13 @@ export default function SubscriptionDashboard() {
         {
           error && (
 
-            <p className="mt-4">
+            <Toast
 
-              {error}
+              message={error}
 
-            </p>
+              type="error"
+
+            />
 
           )
         }
@@ -307,12 +507,199 @@ export default function SubscriptionDashboard() {
 
 
 
-        <section className="mt-8">
+        {
+          subscription ? (
+
+            <Card>
 
 
-          <h2 className="text-2xl font-bold mb-6">
+              <div
+                className="
+                  space-y-5
+                "
+              >
 
-            Subscription Plans
+
+                <h2
+                  className="
+                    text-2xl
+                    font-bold
+                  "
+                >
+
+                  Current Subscription
+
+                </h2>
+
+
+
+                <div
+                  className="
+                    grid
+                    md:grid-cols-3
+                    gap-5
+                  "
+                >
+
+
+
+                  <div>
+
+                    <p
+                      className="
+                        text-gray-500
+                      "
+                    >
+
+                      Plan
+
+                    </p>
+
+
+                    <p
+                      className="
+                        font-bold
+                        text-lg
+                      "
+                    >
+
+                      {
+                        subscription.plan.name
+                      }
+
+                    </p>
+
+
+                  </div>
+
+
+
+
+
+                  <div>
+
+                    <p
+                      className="
+                        text-gray-500
+                      "
+                    >
+
+                      Status
+
+                    </p>
+
+
+                    <p
+                      className="
+                        font-bold
+                        text-lg
+                      "
+                    >
+
+                      {
+                        subscription.status
+                      }
+
+                    </p>
+
+
+                  </div>
+
+
+
+
+
+                  <div>
+
+                    <p
+                      className="
+                        text-gray-500
+                      "
+                    >
+
+                      Renewal
+
+                    </p>
+
+
+                    <p
+                      className="
+                        font-bold
+                        text-lg
+                      "
+                    >
+
+                      {
+                        subscription.expires_at
+
+                        ?
+
+                        new Date(
+                          subscription.expires_at,
+                        )
+                        .toLocaleDateString()
+
+                        :
+
+                        "Active"
+                      }
+
+                    </p>
+
+
+                  </div>
+
+
+
+                </div>
+
+
+              </div>
+
+
+            </Card>
+
+
+          )
+
+          :
+
+          (
+
+            <EmptyState
+
+              title="No active subscription"
+
+              description="
+                Choose a plan below to unlock employer features.
+              "
+
+            />
+
+          )
+
+        }
+
+
+
+
+
+
+
+
+
+        <section>
+
+
+          <h2
+            className="
+              text-2xl
+              font-bold
+              mb-5
+            "
+          >
+
+            Available Plans
 
           </h2>
 
@@ -323,7 +710,6 @@ export default function SubscriptionDashboard() {
           <div
             className="
               grid
-              grid-cols-1
               md:grid-cols-3
               gap-6
             "
@@ -333,207 +719,268 @@ export default function SubscriptionDashboard() {
 
             {
               plans.map(
-                (plan) => {
+                plan => {
 
 
-                  const isCurrent =
+                  const current =
                     subscription?.plan.id === plan.id;
-
-
-
-                  const feature =
-                    plan.features[0];
 
 
 
                   return (
 
-                    <div
-                      key={plan.id}
+                    <Card
+
+                      key={
+                        plan.id
+                      }
+
                       className="
-                        border
-                        rounded
-                        p-6
-                        space-y-4
+                        hover:shadow-lg
+                        transition
                       "
+
                     >
 
 
-                      {
-                        isCurrent && (
+                      <div
+                        className="
+                          flex
+                          flex-col
+                          h-full
+                          space-y-5
+                        "
+                      >
 
-                          <span
+
+
+                        {
+                          current && (
+
+                            <span
+                              className="
+                                text-xs
+                                font-bold
+                                bg-blue-50
+                                text-blue-600
+                                px-3
+                                py-1
+                                rounded-full
+                                w-fit
+                              "
+                            >
+
+                              CURRENT PLAN
+
+                            </span>
+
+                          )
+                        }
+
+
+
+
+
+
+                        <h3
+                          className="
+                            text-2xl
+                            font-bold
+                          "
+                        >
+
+                          {plan.name}
+
+                        </h3>
+
+
+
+
+
+                        <p
+                          className="
+                            text-gray-600
+                          "
+                        >
+
+                          {plan.description}
+
+                        </p>
+
+
+
+
+
+                        <div>
+
+
+                          <p
                             className="
-                              text-sm
+                              text-3xl
                               font-bold
                             "
                           >
 
-                            CURRENT PLAN
-
-                          </span>
-
-                        )
-                      }
-
-
-
-
-                      <h3 className="text-2xl font-bold">
-
-                        {plan.name}
-
-                      </h3>
-
-
-
-
-
-                      <p>
-
-                        {plan.description}
-
-                      </p>
-
-
-
-
-
-                      <p className="text-xl font-bold">
-
-                        {
-                        formatCurrency(
-                            plan.price,
-                            plan.currency,
-                        )
-                        }
-
-                        /
-                        {
-                        plan.billing_interval
-                        }
-
-                      </p>
-
-
-
-
-
-
-
-
-                      {
-                        feature && (
-
-                          <div className="space-y-2">
-
-
-                            <p>
-
-                              Jobs:
-
-                              {" "}
-
-                              {
-                                feature.job_limit === -1
-                                ? "Unlimited"
-                                : feature.job_limit
-                              }
-
-                            </p>
-
-
-
-
-                            <p>
-
-                              Featured Jobs:
-
-                              {" "}
-
-                              {
-                                feature.featured_jobs
-                                ? "Enabled"
-                                : "Disabled"
-                              }
-
-                            </p>
-
-
-
-
-                            <p>
-
-                              Analytics:
-
-                              {" "}
-
-                              {
-                                feature.analytics
-                                ? "Enabled"
-                                : "Disabled"
-                              }
-
-                            </p>
-
-
-                          </div>
-
-                        )
-                      }
-
-
-
-
-
-
-
-
-                      {
-                        isCurrent ? (
-
-                          <button
-                            disabled
-                            className="
-                              border
-                              px-4
-                              py-2
-                              rounded
-                              opacity-50
-                            "
-                          >
-
-                            Current Plan
-
-                          </button>
-
-
-                        ) : (
-
-                          <button
-                            onClick={() =>
-                              handleUpgrade(
-                                plan.id,
+                            {
+                              formatCurrency(
+                                plan.price,
+                                plan.currency,
                               )
                             }
+
+                          </p>
+
+
+                          <p
                             className="
-                              border
-                              px-4
-                              py-2
-                              rounded
+                              text-gray-500
                             "
                           >
 
-                            Upgrade
+                            per {plan.billing_interval}
 
-                          </button>
-
-                        )
-                      }
+                          </p>
 
 
+                        </div>
 
-                    </div>
+
+
+
+
+
+
+                        <div
+                          className="
+                            space-y-3
+                            flex-1
+                          "
+                        >
+
+                          {
+                            plan.features.map(
+                              (
+                                feature,
+                                index,
+                              ) => (
+
+
+                                <p
+
+                                  key={
+                                    index
+                                  }
+
+                                  className="
+                                    text-sm
+                                  "
+
+                                >
+
+                                  ✓{" "}
+
+                                  {
+                                    feature.job_limit === -1
+
+                                    ?
+
+                                    "Unlimited active jobs"
+
+                                    :
+
+                                    `${feature.job_limit} active jobs`
+
+                                  }
+
+
+                                  {
+                                    feature.featured_jobs
+                                    &&
+                                    " • Featured jobs"
+                                  }
+
+
+                                  {
+                                    feature.analytics
+                                    &&
+                                    " • Analytics"
+                                  }
+
+
+                                </p>
+
+
+                              )
+                            )
+                          }
+
+
+                        </div>
+
+
+
+
+
+
+                        <Button
+
+
+                          disabled={
+                            current ||
+                            processingPlan === plan.id
+                          }
+
+
+                          variant={
+                            current
+                            ?
+                            "outline"
+                            :
+                            "primary"
+                          }
+
+
+                          onClick={() =>
+                            handleUpgrade(
+                              plan.id,
+                            )
+                          }
+
+
+                        >
+
+                          {
+                            current
+
+                            ?
+
+                            "Current Plan"
+
+                            :
+
+                            processingPlan === plan.id
+
+                            ?
+
+                            "Processing..."
+
+                            :
+
+                            "Upgrade"
+
+                          }
+
+
+                        </Button>
+
+
+
+                      </div>
+
+
+
+                    </Card>
+
 
                   );
 
@@ -560,99 +1007,90 @@ export default function SubscriptionDashboard() {
         {
           subscription && (
 
-            <section
-              className="
-                mt-10
-                border
-                rounded
-                p-6
-              "
-            >
+
+            <Card>
 
 
-              <h2 className="text-2xl font-bold">
+              <h2
+                className="
+                  text-2xl
+                  font-bold
+                "
+              >
 
-                Billing Information
+                Subscription Actions
 
               </h2>
 
 
 
 
-              <p className="mt-3">
-
-                Status:
-                {" "}
-                {subscription.status}
-
-              </p>
-
-
-
-
-              <p>
-
-                Started:
-
-                {" "}
-
-                {
-                  new Date(
-                    subscription.started_at,
-                  ).toLocaleDateString()
-                }
-
-              </p>
-
-
-
-
-
               {
-                subscription.expires_at && (
+                subscription.cancel_at_period_end
 
-                  <p>
+                ?
 
-                    Renewal:
+                <p
+                  className="
+                    mt-4
+                    text-gray-600
+                  "
+                >
 
-                    {" "}
+                  Cancellation scheduled. Your plan remains active until the end of your billing period.
 
-                    {
-                      new Date(
-                        subscription.expires_at,
-                      ).toLocaleDateString()
-                    }
+                </p>
 
-                  </p>
+                :
 
-                )
+                <Button
+
+                  variant="outline"
+
+                  className="
+                    mt-5
+                  "
+
+                  onClick={() =>
+                    setShowCancelConfirm(
+                      true,
+                    )
+                  }
+
+                >
+
+                  Cancel Subscription
+
+                </Button>
+
               }
 
 
 
-            </section>
+            </Card>
+
 
           )
-
         }
 
 
 
 
 
-        <section
-          className="
-            mt-8
-            border
-            rounded
-            p-6
-          "
-        >
 
 
-          <h2 className="text-2xl font-bold">
 
-            Actions
+        <Card>
+
+
+          <h2
+            className="
+              text-2xl
+              font-bold
+            "
+          >
+
+            Billing History
 
           </h2>
 
@@ -660,145 +1098,129 @@ export default function SubscriptionDashboard() {
 
 
           {
-            subscription?.cancel_at_period_end ? (
+            payments.length === 0
 
-              <p className="mt-4">
+            ?
 
-                Cancellation scheduled.
+            <p
+              className="
+                mt-4
+                text-gray-600
+              "
+            >
 
-                Your plan remains active until:
+              No payments found.
 
-                {" "}
+            </p>
 
-                {
-                  subscription.expires_at &&
-                  new Date(
-                    subscription.expires_at,
-                  ).toLocaleDateString()
-                }
+            :
 
-              </p>
+            <div
+              className="
+                mt-5
+                space-y-4
+              "
+            >
 
+              {
+                payments.map(
+                  payment => (
 
-            ) : (
+                    <div
 
-              <button
-                onClick={handleCancel}
-                className="
-                  mt-4
-                  border
-                  px-4
-                  py-2
-                  rounded
-                "
-              >
+                      key={
+                        payment.id
+                      }
 
-                Cancel Subscription
+                      className="
+                        border
+                        rounded-xl
+                        p-5
+                        bg-gray-50
+                      "
 
-              </button>
-
-            )
-          }
-
-
-
-        </section>
-
-        <section
-          className="
-          mt-8
-          border
-          rounded
-          p-6
-          "
-          >
-
-          <h2 className="text-2xl font-bold">
-          Billing History
-          </h2>
+                    >
 
 
-          {
-          payments.length === 0 ? (
+                      <p>
 
-          <p className="mt-4">
-          No payments found.
-          </p>
+                        Amount:
 
-          )
+                        {" "}
 
-          :
+                        <strong>
 
-          (
+                          {
+                            formatCurrency(
+                              payment.amount,
+                              payment.currency,
+                            )
+                          }
 
-          <div className="mt-4 space-y-4">
-
-
-          {
-          payments.map(
-          (payment)=>(
-          <div
-          key={payment.id}
-          className="
-          border
-          rounded
-          p-4
-          "
-          >
-
-          <p>
-            Amount:
-            {" "}
-            {
-              formatCurrency(
-                payment.amount,
-                payment.currency,
-              )
-            }
-          </p>
+                        </strong>
 
 
-          <p>
-          Provider:
-          {
-          payment.provider
-          }
-          </p>
+                      </p>
 
 
-          <p>
-          Status:
-          {
-          payment.status
-          }
-          </p>
+
+                      <p>
+
+                        Provider:
+
+                        {" "}
+
+                        {
+                          payment.provider
+                        }
+
+                      </p>
 
 
-          <p>
-          Date:
-          {
-          new Date(
-          payment.created_at
-          )
-          .toLocaleDateString()
-          }
-          </p>
+
+                      <p>
+
+                        Status:
+
+                        {" "}
+
+                        {
+                          payment.status
+                        }
+
+                      </p>
 
 
-          </div>
-          )
-          )
-          }
+
+                      <p>
+
+                        Date:
+
+                        {" "}
+
+                        {
+                          new Date(
+                            payment.created_at,
+                          )
+                          .toLocaleDateString()
+                        }
+
+                      </p>
 
 
-          </div>
+                    </div>
 
-          )
+                  )
+                )
+              }
+
+
+            </div>
 
           }
 
 
-          </section>
+        </Card>
 
 
 
@@ -807,8 +1229,45 @@ export default function SubscriptionDashboard() {
       </div>
 
 
-    </main>
+
+
+
+
+
+      {
+        showCancelConfirm && (
+
+          <ConfirmModal
+
+            title="Cancel Subscription?"
+
+            message="
+              Your plan will remain active until the end of your billing period.
+            "
+
+            onCancel={() =>
+              setShowCancelConfirm(false)
+            }
+
+            onConfirm={
+              handleCancel
+            }
+
+          />
+
+        )
+      }
+
+
+
+
+
+
+
+    </PageContainer>
+
 
   );
+
 
 }

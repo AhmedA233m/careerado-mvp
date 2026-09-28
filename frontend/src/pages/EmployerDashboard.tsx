@@ -5,6 +5,11 @@ import {
 
 
 import {
+  Link,
+} from "react-router-dom";
+
+
+import {
   useAuth,
 } from "../features/auth/AuthContext";
 
@@ -15,7 +20,7 @@ import {
 
 
 import type {
-  EmployerDashboard,
+  EmployerDashboard as EmployerDashboardType,
 } from "../features/employerDashboard/types";
 
 
@@ -24,14 +29,54 @@ import {
 } from "../utils/error";
 
 
+import PageContainer from "../components/layout/PageContainer";
+
+import Card from "../components/ui/Card";
+
+import Badge from "../components/ui/Badge";
+
+import Button from "../components/ui/Button";
+
+import LoadingState from "../components/ui/LoadingState";
+
+import EmptyState from "../components/ui/EmptyState";
+
+
+import {
+  BriefcaseBusiness,
+  CheckCircle2,
+  Clock3,
+  FileText,
+  Users,
+  XCircle,
+  Building2,
+  Sparkles,
+} from "lucide-react";
 
 
 
-export default function EmployerDashboard() {
+
+
+function formatStatus(
+  status:string,
+){
+
+  return (
+    status.charAt(0).toUpperCase()
+    +
+    status.slice(1)
+  );
+
+}
+
+
+
+
+
+export default function EmployerDashboard(){
 
 
   const {
-    user,
     token,
   } = useAuth();
 
@@ -41,8 +86,9 @@ export default function EmployerDashboard() {
   const [
     dashboard,
     setDashboard,
-  ] = useState<EmployerDashboard | null>(
-    null,
+  ] =
+  useState<EmployerDashboardType | null>(
+    null
   );
 
 
@@ -50,58 +96,91 @@ export default function EmployerDashboard() {
   const [
     loading,
     setLoading,
-  ] = useState(true);
+  ] =
+  useState(true);
 
 
 
   const [
     error,
     setError,
-  ] = useState("");
+  ] =
+  useState("");
 
 
 
 
 
+  useEffect(()=>{
 
 
-  async function loadDashboard() {
+    async function load(){
 
 
-    if (!token) {
-      return;
+      if(!token){
+        return;
+      }
+
+
+
+      try{
+
+
+        const data =
+          await getEmployerDashboard(
+            token
+          );
+
+
+        setDashboard(data);
+
+
+
+      }
+      catch(error){
+
+
+        setError(
+          getErrorMessage(error)
+        );
+
+
+      }
+      finally{
+
+        setLoading(false);
+
+      }
+
+
     }
 
 
 
-    try {
+    load();
 
 
-      const data =
-      await getEmployerDashboard(
-        token,
-      );
-
-
-      setDashboard(data);
+  },[token]);
 
 
 
-    } catch (error) {
 
 
-      setError(
-        getErrorMessage(error),
-      );
 
 
-    } finally {
+  if(loading){
 
+    return (
 
-      setLoading(false);
+      <PageContainer>
 
+        <LoadingState
+          message="Loading employer dashboard..."
+        />
 
-    }
+      </PageContainer>
+
+    );
 
   }
 
@@ -110,33 +189,21 @@ export default function EmployerDashboard() {
 
 
 
-
-
-  useEffect(() => {
-
-    loadDashboard();
-
-  }, [token]);
-
-
-
-
-
-
-
-
-
-  if (loading) {
+  if(error){
 
     return (
 
-      <main className="min-h-screen p-8">
+      <PageContainer>
 
-        <p>
-          Loading dashboard...
-        </p>
+        <EmptyState
 
-      </main>
+          title="Unable to load dashboard"
+
+          description={error}
+
+        />
+
+      </PageContainer>
 
     );
 
@@ -148,46 +215,25 @@ export default function EmployerDashboard() {
 
 
 
-
-  if (error) {
+  if(!dashboard){
 
     return (
 
-      <main className="min-h-screen p-8">
+      <PageContainer>
 
-        <p>
-          {error}
-        </p>
+        <EmptyState
 
-      </main>
+          title="Dashboard unavailable"
+
+          description="No employer dashboard data found."
+
+        />
+
+      </PageContainer>
 
     );
 
   }
-
-
-
-
-
-
-
-
-  if (!dashboard) {
-
-    return (
-
-      <main className="min-h-screen p-8">
-
-        <p>
-          Dashboard unavailable
-        </p>
-
-      </main>
-
-    );
-
-  }
-
 
 
 
@@ -198,89 +244,123 @@ export default function EmployerDashboard() {
 
   return (
 
-    <main className="min-h-screen p-8">
+    <PageContainer>
 
 
-      <div className="max-w-5xl mx-auto">
-
-
-
-        <h1 className="text-3xl font-bold">
-
-          Employer Dashboard
-
-        </h1>
-
-
-
-
-        <p className="mt-3">
-
-          Welcome{" "}
-          {user?.name}
-
-        </p>
+      <div
+        className="
+          max-w-7xl
+          mx-auto
+          space-y-8
+        "
+      >
 
 
 
 
+        {/* HERO */}
+
+        <section
+          className="
+            bg-white
+            border
+            border-slate-200
+            rounded-2xl
+            p-8
+            shadow-sm
+            flex
+            flex-col
+            md:flex-row
+            md:justify-between
+            gap-6
+          "
+        >
 
 
+          <div>
 
 
-        <section className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-
-
-
-          <div className="border rounded p-5">
-
-            <h2 className="font-bold">
-              Total Jobs
-            </h2>
-
-
-            <p className="text-3xl mt-2">
-              {dashboard.jobs.total}
+            <p
+              className="
+                text-sm
+                font-semibold
+                text-blue-700
+              "
+            >
+              Employer workspace
             </p>
+
+
+
+            <h1
+              className="
+                mt-2
+                text-4xl
+                font-bold
+              "
+            >
+              Build your hiring pipeline
+            </h1>
+
+
+
+            <p
+              className="
+                mt-3
+                text-gray-600
+                max-w-xl
+              "
+            >
+              Create jobs, review candidates,
+              and manage your hiring process
+              from one place.
+            </p>
+
 
           </div>
 
 
 
 
+          <div
+            className="
+              flex
+              gap-3
+              flex-wrap
+            "
+          >
+
+            <Link
+              to="/employer/jobs/create"
+            >
+
+              <Button>
+
+                Create Job
+
+              </Button>
+
+            </Link>
 
 
-          <div className="border rounded p-5">
-
-            <h2 className="font-bold">
-              Published Jobs
-            </h2>
 
 
-            <p className="text-3xl mt-2">
-              {dashboard.jobs.published}
-            </p>
+            <Link
+              to="/employer/applications"
+            >
+
+              <Button
+                variant="outline"
+              >
+
+                Applicants
+
+              </Button>
+
+            </Link>
+
 
           </div>
-
-
-
-
-
-
-          <div className="border rounded p-5">
-
-            <h2 className="font-bold">
-              Draft Jobs
-            </h2>
-
-
-            <p className="text-3xl mt-2">
-              {dashboard.jobs.draft}
-            </p>
-
-          </div>
-
 
 
         </section>
@@ -293,95 +373,46 @@ export default function EmployerDashboard() {
 
 
 
-        <section className="mt-8 grid grid-cols-1 md:grid-cols-5 gap-4">
+        {/* STATS */}
+
+
+        <section
+          className="
+            grid
+            grid-cols-2
+            md:grid-cols-4
+            gap-4
+          "
+        >
 
 
 
-          <div className="border rounded p-4">
-
-            <h3>
-              Total Applications
-            </h3>
-
-
-            <p className="text-2xl font-bold">
-              {dashboard.applications.total}
-            </p>
-
-          </div>
+          <StatCard
+            title="Total Jobs"
+            value={dashboard.jobs.total}
+            icon={BriefcaseBusiness}
+          />
 
 
+          <StatCard
+            title="Published"
+            value={dashboard.jobs.published}
+            icon={CheckCircle2}
+          />
 
 
+          <StatCard
+            title="Draft Jobs"
+            value={dashboard.jobs.draft}
+            icon={FileText}
+          />
 
 
-          <div className="border rounded p-4">
-
-            <h3>
-              Submitted
-            </h3>
-
-
-            <p className="text-2xl font-bold">
-              {dashboard.applications.submitted}
-            </p>
-
-          </div>
-
-
-
-
-
-
-          <div className="border rounded p-4">
-
-            <h3>
-              Reviewing
-            </h3>
-
-
-            <p className="text-2xl font-bold">
-              {dashboard.applications.reviewing}
-            </p>
-
-          </div>
-
-
-
-
-
-
-          <div className="border rounded p-4">
-
-            <h3>
-              Accepted
-            </h3>
-
-
-            <p className="text-2xl font-bold">
-              {dashboard.applications.accepted}
-            </p>
-
-          </div>
-
-
-
-
-
-
-          <div className="border rounded p-4">
-
-            <h3>
-              Rejected
-            </h3>
-
-
-            <p className="text-2xl font-bold">
-              {dashboard.applications.rejected}
-            </p>
-
-          </div>
-
+          <StatCard
+            title="Applications"
+            value={dashboard.applications.total}
+            icon={Users}
+          />
 
 
         </section>
@@ -393,102 +424,478 @@ export default function EmployerDashboard() {
 
 
 
-
-        <section className="mt-10">
-
-
-          <h2 className="text-2xl font-bold">
-
-            Recent Applications
-
-          </h2>
+        {/* APPLICATION STATUS */}
 
 
+        <section
+          className="
+            grid
+            grid-cols-2
+            md:grid-cols-4
+            gap-4
+          "
+        >
 
 
+          <StatCard
 
+            title="Submitted"
 
-          <div className="mt-4 space-y-3">
-
-
-
-            {
-              dashboard.recent_applications.length === 0 && (
-
-                <p>
-                  No applications yet
-                </p>
-
-              )
+            value={
+              dashboard.applications.submitted
             }
 
+            icon={Clock3}
+
+          />
 
 
 
+          <StatCard
 
+            title="Reviewing"
 
-
-            {
-              dashboard.recent_applications.map(
-                (application) => (
-
-                  <div
-                    key={application.id}
-                    className="border rounded p-4"
-                  >
-
-
-                    <h3 className="font-bold">
-
-                      {application.candidate_name}
-
-                    </h3>
-
-
-
-
-                    <p>
-
-                      {application.job_title}
-
-                    </p>
-
-
-
-
-                    <p className="mt-2">
-
-                      Status:
-                      {" "}
-                      {application.status}
-
-                    </p>
-
-
-
-                  </div>
-
-                ),
-              )
+            value={
+              dashboard.applications.reviewing
             }
 
+            icon={Clock3}
+
+          />
 
 
-          </div>
+
+          <StatCard
+
+            title="Accepted"
+
+            value={
+              dashboard.applications.accepted
+            }
+
+            icon={CheckCircle2}
+
+          />
+
+
+
+          <StatCard
+
+            title="Rejected"
+
+            value={
+              dashboard.applications.rejected
+            }
+
+            icon={XCircle}
+
+          />
 
 
 
         </section>
 
 
+
+
+
+
+
+
+
+
+        {/* COMPANY PROFILE */}
+
+
+        <Card
+          className="
+            bg-blue-50
+            border-blue-100
+          "
+        >
+
+
+          <div
+            className="
+              flex
+              flex-col
+              md:flex-row
+              md:justify-between
+              md:items-center
+              gap-5
+            "
+          >
+
+
+            <div>
+
+              <h2
+                className="
+                  text-xl
+                  font-bold
+                "
+              >
+                Complete your company profile
+              </h2>
+
+
+              <p
+                className="
+                  mt-2
+                  text-gray-600
+                "
+              >
+                Add company information to attract better candidates.
+              </p>
+
+            </div>
+
+
+
+            <Link
+              to="/employer/company"
+            >
+
+              <Button>
+
+                <Building2 className="mr-2 size-4"/>
+
+                Manage Profile
+
+              </Button>
+
+
+            </Link>
+
+
+          </div>
+
+
+        </Card>
+
+
+
+
+
+
+
+
+
+        {/* SUBSCRIPTION */}
+
+
+        <Card
+          className="
+            bg-slate-950
+            text-white
+          "
+        >
+
+          <div
+            className="
+              flex
+              flex-col
+              md:flex-row
+              md:justify-between
+              gap-5
+              md:items-center
+            "
+          >
+
+
+            <div>
+
+
+              <Sparkles
+                className="
+                  mb-3
+                  text-blue-400
+                "
+              />
+
+
+              <h2
+                className="
+                  text-xl
+                  font-bold
+                "
+              >
+                Unlock more hiring opportunities
+              </h2>
+
+
+              <p
+                className="
+                  mt-2
+                  text-slate-300
+                "
+              >
+                Manage your subscription and access additional recruiting features.
+              </p>
+
+
+            </div>
+
+
+
+            <Link
+              to="/subscription"
+            >
+
+              <Button>
+
+                Manage Subscription
+
+              </Button>
+
+            </Link>
+
+
+          </div>
+
+
+        </Card>
+
+
+
+
+
+
+
+
+
+        {/* RECENT APPLICATIONS */}
+
+
+        <section>
+
+
+          <div
+            className="
+              flex
+              justify-between
+              items-center
+              mb-4
+            "
+          >
+
+            <h2
+              className="
+                text-2xl
+                font-bold
+              "
+            >
+              Recent Applications
+            </h2>
+
+
+
+            <Link
+              to="/employer/applications"
+              className="
+                text-blue-700
+                font-semibold
+              "
+            >
+              View all
+            </Link>
+
+
+          </div>
+
+
+
+
+
+
+          {
+            dashboard.recent_applications.length === 0
+
+            ?
+
+            <EmptyState
+
+              title="No applications yet"
+
+              description="Applications from candidates will appear here."
+
+            />
+
+
+            :
+
+
+            <div
+              className="
+                space-y-4
+              "
+            >
+
+
+              {
+                dashboard.recent_applications.map(
+                  application=>(
+
+
+                    <Card
+                      key={application.id}
+                    >
+
+
+                      <div
+                        className="
+                          flex
+                          justify-between
+                          gap-4
+                          flex-wrap
+                        "
+                      >
+
+
+                        <div>
+
+
+                          <h3
+                            className="
+                              font-bold
+                              text-lg
+                            "
+                          >
+                            {application.candidate_name}
+                          </h3>
+
+
+
+                          <p
+                            className="
+                              text-gray-600
+                            "
+                          >
+                            Applied for:
+                            {" "}
+                            {application.job_title}
+                          </p>
+
+
+                        </div>
+
+
+
+
+                        <Badge>
+
+                          {
+                            formatStatus(
+                              application.status
+                            )
+                          }
+
+                        </Badge>
+
+
+                      </div>
+
+
+                    </Card>
+
+
+                  )
+                )
+              }
+
+
+            </div>
+
+          }
+
+
+
+        </section>
 
 
 
       </div>
 
 
-    </main>
+    </PageContainer>
 
   );
+
+}
+
+
+
+
+
+
+function StatCard(
+{
+  title,
+  value,
+  icon:Icon,
+}:{
+  title:string;
+  value:number;
+  icon:any;
+}
+){
+
+
+return (
+
+<Card>
+
+
+<div
+className="
+flex
+items-center
+justify-between
+"
+>
+
+
+<div>
+
+<p
+className="
+text-sm
+text-gray-500
+"
+>
+{title}
+</p>
+
+
+<p
+className="
+text-3xl
+font-bold
+mt-2
+"
+>
+{value}
+</p>
+
+
+</div>
+
+
+
+<Icon
+className="
+size-7
+text-blue-700
+"
+/>
+
+
+</div>
+
+
+</Card>
+
+);
+
 
 }

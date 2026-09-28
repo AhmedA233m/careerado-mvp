@@ -5,6 +5,18 @@ import {
 
 
 import {
+  useNavigate,
+} from "react-router-dom";
+
+
+import {
+  Check,
+  CreditCard,
+  Sparkles,
+} from "lucide-react";
+
+
+import {
   getPlans,
   createCheckout,
 } from "../features/subscriptions/api";
@@ -30,6 +42,21 @@ import {
 } from "../utils/currency";
 
 
+import PageContainer from "../components/layout/PageContainer";
+
+import Button from "../components/ui/Button";
+
+import LoadingState from "../components/ui/LoadingState";
+
+import EmptyState from "../components/ui/EmptyState";
+
+import Toast from "../components/ui/Toast";
+
+import Card from "../components/ui/Card";
+
+
+
+
 
 
 
@@ -42,10 +69,18 @@ export default function Pricing() {
 
 
 
+  const navigate =
+    useNavigate();
+
+
+
+
+
   const [
     plans,
     setPlans,
   ] = useState<SubscriptionPlan[]>([]);
+
 
 
 
@@ -56,10 +91,21 @@ export default function Pricing() {
 
 
 
+
   const [
     error,
     setError,
   ] = useState("");
+
+
+
+
+  const [
+    processingPlan,
+    setProcessingPlan,
+  ] = useState<string | null>(
+    null,
+  );
 
 
 
@@ -92,6 +138,7 @@ export default function Pricing() {
         );
 
 
+
       } finally {
 
 
@@ -120,17 +167,20 @@ export default function Pricing() {
 
 
   async function handleCheckout(
-    planId: string,
+    planId:string,
   ) {
 
 
     if (!token) {
 
-      setError(
-        "You must be logged in",
+
+      navigate(
+        "/login",
       );
 
+
       return;
+
 
     }
 
@@ -139,10 +189,16 @@ export default function Pricing() {
     try {
 
 
+      setProcessingPlan(
+        planId,
+      );
+
+
+
       const response =
         await createCheckout(
-            planId,
-            token,
+          planId,
+          token,
         );
 
 
@@ -160,6 +216,14 @@ export default function Pricing() {
       );
 
 
+    } finally {
+
+
+      setProcessingPlan(
+        null,
+      );
+
+
     }
 
 
@@ -173,13 +237,19 @@ export default function Pricing() {
 
 
 
-  if (loading) {
+  if(loading) {
 
 
     return (
-      <p>
-        Loading plans...
-      </p>
+
+      <PageContainer>
+
+        <LoadingState
+          message="Loading subscription plans..."
+        />
+
+      </PageContainer>
+
     );
 
 
@@ -191,197 +261,523 @@ export default function Pricing() {
 
 
 
+
+
   return (
 
 
-    <main
-      className="
-        min-h-screen
-        p-8
-      "
-    >
-
-
-      <h1
-        className="
-          text-4xl
-          font-bold
-          mb-8
-        "
-      >
-        Subscription Plans
-      </h1>
-
-
-
-
-
-      {
-        error && (
-
-          <p>
-            {error}
-          </p>
-
-        )
-      }
-
-
-
-
+    <PageContainer>
 
 
       <div
         className="
-          grid
-          md:grid-cols-3
-          gap-6
+          max-w-7xl
+          mx-auto
+          space-y-12
         "
       >
 
 
+
+
+
+        <section
+          className="
+            text-center
+            max-w-3xl
+            mx-auto
+          "
+        >
+
+
+          <div
+            className="
+              mx-auto
+              mb-5
+              flex
+              size-14
+              items-center
+              justify-center
+              rounded-2xl
+              bg-blue-50
+              text-blue-600
+            "
+          >
+
+            <CreditCard
+              className="size-7"
+            />
+
+          </div>
+
+
+
+          <p
+            className="
+              text-sm
+              font-semibold
+              text-blue-600
+            "
+          >
+
+            Employer subscription plans
+
+          </p>
+
+
+
+          <h1
+            className="
+              mt-3
+              text-4xl
+              md:text-5xl
+              font-bold
+              tracking-tight
+            "
+          >
+
+            Choose your employer plan
+
+          </h1>
+
+
+
+          <p
+            className="
+              mt-5
+              text-gray-600
+              text-lg
+              leading-8
+            "
+          >
+
+            Scale your hiring workflow with tools
+            designed to help employers discover
+            and manage candidates efficiently.
+
+          </p>
+
+
+
+        </section>
+
+
+
+
+
+
+
+
+
         {
-          plans.map(
-            (plan) => (
+          error && (
 
+            <Toast
 
-              <div
-                key={plan.id}
-                className="
-                  border
-                  rounded
-                  p-6
-                  space-y-4
-                "
-              >
+              message={error}
 
+              type="error"
 
-                <h2
-                  className="
-                    text-2xl
-                    font-bold
-                  "
-                >
-                  {plan.name}
-                </h2>
+            />
 
-
-
-
-                <p>
-                  {plan.description}
-                </p>
-
-
-
-
-                <p
-                  className="
-                    text-xl
-                    font-bold
-                  "
-                >
-                  {
-                    formatCurrency(
-                        plan.price,
-                        plan.currency,
-                    )
-                  }
-                  /
-                  {
-                  plan.billing_interval
-                  }
-                </p>
-
-
-
-
-
-
-                {
-                  plan.features.map(
-                    (
-                      feature,
-                      index,
-                    ) => (
-
-                      <div
-                        key={index}
-                      >
-
-                        <p>
-                          Active jobs:
-                          {" "}
-                          {
-                            feature.job_limit === -1
-                              ? "Unlimited"
-                              : feature.job_limit
-                          }
-                        </p>
-
-
-                        <p>
-                          Featured jobs:
-                          {" "}
-                          {
-                            feature.featured_jobs
-                              ? "Yes"
-                              : "No"
-                          }
-                        </p>
-
-
-
-                        <p>
-                          Analytics:
-                          {" "}
-                          {
-                            feature.analytics
-                              ? "Yes"
-                              : "No"
-                          }
-                        </p>
-
-
-                      </div>
-
-                    )
-                  )
-                }
-
-
-
-
-
-                <button
-                  onClick={() =>
-                    handleCheckout(
-                      plan.id,
-                    )
-                  }
-                  className="
-                    border
-                    px-4
-                    py-2
-                  "
-                >
-                  Choose Plan
-                </button>
-
-
-
-              </div>
-
-
-            )
           )
         }
+
+
+
+
+
+
+
+
+
+        {
+          plans.length === 0 ? (
+
+
+            <EmptyState
+
+              title="No plans available"
+
+              description="
+                Subscription plans are currently unavailable.
+              "
+
+            />
+
+
+          ) : (
+
+
+            <section
+              className="
+                grid
+                gap-6
+                md:grid-cols-2
+                lg:grid-cols-3
+                items-start
+              "
+            >
+
+
+
+              {
+                plans.map(
+                  (
+                    plan,
+                    index,
+                  ) => {
+
+
+                    const popular =
+                      plans.length > 2 &&
+                      index === 1;
+
+
+
+                    return (
+
+                      <Card
+
+                        key={
+                          plan.id
+                        }
+
+                        className={`
+                          relative
+                          flex
+                          flex-col
+                          p-7
+                          transition
+                          hover:shadow-xl
+                          ${
+                            popular
+                            ?
+                            "border-blue-500 shadow-lg"
+                            :
+                            "border-gray-200"
+                          }
+                        `}
+
+                      >
+
+
+
+                        {
+                          popular && (
+
+                            <div
+                              className="
+                                absolute
+                                -top-3
+                                left-6
+                                rounded-full
+                                bg-blue-600
+                                px-3
+                                py-1
+                                text-xs
+                                font-semibold
+                                text-white
+                              "
+                            >
+
+                              Most Popular
+
+                            </div>
+
+                          )
+                        }
+
+
+
+
+
+                        <div
+                          className="
+                            flex
+                            flex-col
+                            h-full
+                            gap-6
+                          "
+                        >
+
+
+
+
+
+                          <div>
+
+
+                            <div
+                              className="
+                                flex
+                                items-center
+                                gap-2
+                              "
+                            >
+
+                              {
+                                popular &&
+                                <Sparkles
+                                  className="
+                                    size-5
+                                    text-blue-600
+                                  "
+                                />
+                              }
+
+
+                              <h2
+                                className="
+                                  text-2xl
+                                  font-bold
+                                "
+                              >
+
+                                {plan.name}
+
+                              </h2>
+
+
+                            </div>
+
+
+
+
+
+                            <p
+                              className="
+                                mt-3
+                                text-gray-600
+                                min-h-12
+                              "
+                            >
+
+                              {plan.description}
+
+                            </p>
+
+
+                          </div>
+
+
+
+
+
+
+
+
+
+                          <div>
+
+
+                            <p
+                              className="
+                                text-4xl
+                                font-bold
+                              "
+                            >
+
+                              {
+                                formatCurrency(
+                                  plan.price,
+                                  plan.currency,
+                                )
+                              }
+
+
+                            </p>
+
+
+
+                            <p
+                              className="
+                                text-sm
+                                text-gray-500
+                                mt-1
+                              "
+                            >
+
+                              per {plan.billing_interval}
+
+                            </p>
+
+
+                          </div>
+
+
+
+
+
+
+
+
+
+                          <div
+                            className="
+                              flex-1
+                              space-y-3
+                              border-t
+                              pt-5
+                            "
+                          >
+
+
+                            {
+                              plan.features.map(
+                                (
+                                  feature,
+                                  index,
+                                ) => (
+
+
+                                  <div
+
+                                    key={
+                                      index
+                                    }
+
+                                    className="
+                                      flex
+                                      gap-3
+                                      text-sm
+                                      text-gray-600
+                                    "
+
+                                  >
+
+
+                                    <Check
+
+                                      className="
+                                        size-4
+                                        mt-0.5
+                                        text-blue-600
+                                      "
+
+                                    />
+
+
+
+                                    <span>
+
+
+                                      {
+                                        feature.job_limit === -1
+                                        ?
+                                        "Unlimited active jobs"
+                                        :
+                                        `${feature.job_limit} active jobs`
+                                      }
+
+
+
+                                      {
+                                        feature.featured_jobs &&
+                                        " • Featured jobs"
+                                      }
+
+
+
+                                      {
+                                        feature.analytics &&
+                                        " • Analytics"
+                                      }
+
+
+                                    </span>
+
+
+
+                                  </div>
+
+
+                                )
+                              )
+                            }
+
+
+                          </div>
+
+
+
+
+
+
+
+
+
+                          <Button
+
+                            disabled={
+                              processingPlan === plan.id
+                            }
+
+
+                            onClick={() =>
+                              handleCheckout(
+                                plan.id,
+                              )
+                            }
+
+
+                            className={
+                              popular
+                              ?
+                              "bg-blue-600 hover:bg-blue-700"
+                              :
+                              ""
+                            }
+
+                          >
+
+
+                            {
+                              processingPlan === plan.id
+                              ?
+                              "Processing..."
+                              :
+                              "Subscribe Now"
+                            }
+
+
+                          </Button>
+
+
+
+
+
+                        </div>
+
+
+
+
+                      </Card>
+
+
+                    );
+
+
+                  }
+                )
+              }
+
+
+
+            </section>
+
+
+          )
+        }
+
+
+
 
 
       </div>
 
 
-    </main>
+    </PageContainer>
 
 
   );

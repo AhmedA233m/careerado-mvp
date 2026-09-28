@@ -1,62 +1,300 @@
+import Button from "./Button";
+
+
+
 interface Props {
+
   title: string;
+
   message: string;
+
   onConfirm: () => void;
+
   onCancel: () => void;
+
+  confirmText?: string;
+
+  cancelText?: string;
+
 }
 
 
+
+
+
 export default function ConfirmModal({
+
   title,
+
   message,
+
   onConfirm,
+
   onCancel,
+
+  confirmText = "Confirm",
+
+  cancelText = "Cancel",
+
 }: Props) {
+
+
 
   return (
 
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+
+    <div
 
 
-      <div className="bg-white rounded p-6 max-w-md">
+      className="
+
+        fixed
+
+        inset-0
 
 
-        <h2 className="text-xl font-bold">
-          {title}
-        </h2>
+        z-50
 
 
-        <p className="mt-3">
-          {message}
-        </p>
+
+        flex
+
+        items-center
+
+        justify-center
 
 
-        <div className="mt-6 flex gap-3">
+
+        bg-black/30
 
 
-          <button
-            className="border px-4 py-2 rounded"
-            onClick={onCancel}
+
+        backdrop-blur-sm
+
+
+
+        px-4
+
+      "
+
+
+      role="dialog"
+
+
+      aria-modal="true"
+
+
+    >
+
+
+
+
+
+      <div
+
+
+        className="
+
+
+          w-full
+
+
+          max-w-md
+
+
+
+          rounded-2xl
+
+
+
+          bg-white
+
+
+
+          border
+
+          border-gray-200
+
+
+
+          shadow-2xl
+
+
+
+          p-6
+
+
+
+          space-y-6
+
+
+        "
+
+
+      >
+
+
+
+
+
+        <div>
+
+
+          <h2
+
+
+            className="
+
+
+              text-xl
+
+
+              font-bold
+
+
+              text-gray-900
+
+
+            "
+
+
           >
-            Cancel
-          </button>
 
 
-          <button
-            className="border px-4 py-2 rounded"
-            onClick={onConfirm}
+            {title}
+
+
+          </h2>
+
+
+
+
+
+
+          <p
+
+
+            className="
+
+
+              mt-3
+
+
+              text-sm
+
+
+              leading-relaxed
+
+
+              text-gray-600
+
+
+            "
+
+
           >
-            Confirm
-          </button>
+
+
+            {message}
+
+
+          </p>
+
 
 
         </div>
 
 
+
+
+
+
+
+        <div
+
+
+          className="
+
+
+            flex
+
+
+            justify-end
+
+
+
+            gap-3
+
+
+          "
+
+
+        >
+
+
+
+
+
+
+          <Button
+
+
+            variant="outline"
+
+
+            onClick={onCancel}
+
+
+          >
+
+
+            {cancelText}
+
+
+          </Button>
+
+
+
+
+
+
+
+
+          <Button
+
+
+            variant="danger"
+
+
+            onClick={onConfirm}
+
+
+          >
+
+
+            {confirmText}
+
+
+          </Button>
+
+
+
+
+
+
+        </div>
+
+
+
+
+
       </div>
 
 
+
+
     </div>
+
 
   );
 

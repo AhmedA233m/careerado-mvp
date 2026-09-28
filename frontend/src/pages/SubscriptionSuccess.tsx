@@ -10,6 +10,15 @@ import {
 
 
 import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CreditCard,
+  LoaderCircle,
+} from "lucide-react";
+
+
+import {
   getCurrentSubscription,
 } from "../features/subscriptions/api";
 
@@ -22,6 +31,11 @@ import {
 import type {
   CurrentSubscription,
 } from "../features/subscriptions/types";
+
+
+import PageContainer from "../components/layout/PageContainer";
+
+
 
 
 
@@ -37,7 +51,9 @@ export default function SubscriptionSuccess() {
 
 
 
-  const navigate = useNavigate();
+  const navigate =
+    useNavigate();
+
 
 
 
@@ -45,7 +61,10 @@ export default function SubscriptionSuccess() {
   const [
     subscription,
     setSubscription,
-  ] = useState<CurrentSubscription | null>(null);
+  ] = useState<CurrentSubscription | null>(
+    null,
+  );
+
 
 
 
@@ -53,6 +72,24 @@ export default function SubscriptionSuccess() {
     checking,
     setChecking,
   ] = useState(true);
+
+
+
+
+  const [
+    attempts,
+    setAttempts,
+  ] = useState(0);
+
+
+
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+
 
 
 
@@ -69,20 +106,19 @@ export default function SubscriptionSuccess() {
 
     }
 
+
+
     const authToken = token;
 
 
-
-    let attempts = 0;
-
     let active = true;
 
+    let retryCount = 0;
 
 
 
 
-    async function checkSubscription() {
-
+    async function confirmSubscription() {
 
 
       if (!active) {
@@ -98,7 +134,6 @@ export default function SubscriptionSuccess() {
           await getCurrentSubscription(
             authToken,
           );
-
 
 
 
@@ -120,12 +155,17 @@ export default function SubscriptionSuccess() {
 
 
 
-
-        attempts++;
-
+        retryCount++;
 
 
-        if (attempts >= 10) {
+
+        setAttempts(
+          retryCount,
+        );
+
+
+
+        if (retryCount >= 10) {
 
 
           setChecking(false);
@@ -137,46 +177,21 @@ export default function SubscriptionSuccess() {
 
 
 
-
         setTimeout(
-          checkSubscription,
+          confirmSubscription,
           2000,
         );
-
-
 
 
       } catch(error) {
 
 
-        console.error(
-          "Subscription confirmation error:",
-          error,
+        setError(
+          "Unable to confirm subscription status. Please check your dashboard.",
         );
 
 
-
-        attempts++;
-
-
-
-        if (attempts >= 10) {
-
-
-          setChecking(false);
-
-
-          return;
-
-        }
-
-
-
-
-        setTimeout(
-          checkSubscription,
-          2000,
-        );
+        setChecking(false);
 
 
       }
@@ -187,16 +202,14 @@ export default function SubscriptionSuccess() {
 
 
 
-    checkSubscription();
+    confirmSubscription();
 
 
 
 
     return () => {
 
-
       active = false;
-
 
     };
 
@@ -211,62 +224,486 @@ export default function SubscriptionSuccess() {
 
 
 
+  const delayed =
+    !checking &&
+    !subscription &&
+    !error;
+
+
+
+
+
+
+
 
   return (
 
 
-    <main
-      className="
-        min-h-screen
-        p-8
-      "
-    >
-
+    <PageContainer>
 
 
       <div
         className="
-          max-w-xl
+          max-w-3xl
           mx-auto
+          space-y-6
+          py-10
         "
       >
 
 
 
-        <h1
+
+
+        <header
           className="
-            text-3xl
-            font-bold
+            flex
+            items-center
+            gap-3
           "
         >
 
-          Payment Successful
 
-        </h1>
+          <div
+            className="
+              flex
+              items-center
+              justify-center
+              size-10
+              rounded-xl
+              bg-blue-600
+              text-white
+              font-bold
+            "
+          >
+
+            C
+
+          </div>
 
 
 
-
-
-
-
-        {
-          checking && (
-
+          <div>
 
             <p
               className="
-                mt-6
+                font-semibold
               "
             >
 
-              Confirming your subscription...
+              Careerado
 
             </p>
 
 
-          )
-        }
+            <p
+              className="
+                text-xs
+                text-gray-500
+              "
+            >
+
+              Employer billing
+
+            </p>
+
+
+          </div>
+
+
+        </header>
+
+
+
+
+
+
+
+
+        <section
+          className="
+            bg-white
+            border
+            rounded-2xl
+            shadow-sm
+            px-6
+            py-10
+            text-center
+          "
+        >
+
+
+
+
+
+          {
+            checking && (
+
+
+              <div
+                className="
+                  flex
+                  flex-col
+                  items-center
+                "
+              >
+
+
+                <div
+                  className="
+                    flex
+                    items-center
+                    justify-center
+                    size-16
+                    rounded-full
+                    bg-blue-50
+                    text-blue-600
+                  "
+                >
+
+                  <LoaderCircle
+                    className="
+                      size-8
+                      animate-spin
+                    "
+                  />
+
+                </div>
+
+
+
+                <h1
+                  className="
+                    mt-7
+                    text-3xl
+                    font-semibold
+                  "
+                >
+
+                  Confirming your subscription...
+
+                </h1>
+
+
+
+                <p
+                  className="
+                    mt-3
+                    text-sm
+                    text-gray-500
+                  "
+                >
+
+                  Attempt {attempts}/10
+
+                </p>
+
+
+
+                <div
+                  className="
+                    mt-6
+                    h-2
+                    w-full
+                    max-w-xs
+                    rounded-full
+                    bg-gray-100
+                    overflow-hidden
+                  "
+                >
+
+                  <div
+                    className="
+                      h-full
+                      bg-blue-600
+                      transition-all
+                    "
+                    style={{
+                      width:
+                        `${Math.min(
+                          (attempts / 10) * 100,
+                          100,
+                        )}%`,
+                    }}
+                  />
+
+
+                </div>
+
+
+              </div>
+
+            )
+
+          }
+
+
+
+
+
+
+
+          {
+            !checking &&
+            error && (
+
+
+              <div
+                className="
+                  flex
+                  flex-col
+                  items-center
+                "
+              >
+
+
+                <div
+                  className="
+                    size-16
+                    flex
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-red-100
+                    text-red-600
+                  "
+                >
+
+                  <AlertTriangle
+                    className="
+                      size-8
+                    "
+                  />
+
+                </div>
+
+
+
+                <h1
+                  className="
+                    mt-7
+                    text-2xl
+                    font-semibold
+                  "
+                >
+
+                  We couldn't confirm your subscription
+
+                </h1>
+
+
+
+                <p
+                  className="
+                    mt-3
+                    text-gray-500
+                  "
+                >
+
+                  {error}
+
+                </p>
+
+
+              </div>
+
+
+            )
+
+          }
+
+
+
+
+
+
+
+
+          {
+            !checking &&
+            !error &&
+            !delayed &&
+            subscription && (
+
+
+              <div
+                className="
+                  flex
+                  flex-col
+                  items-center
+                "
+              >
+
+
+                <div
+                  className="
+                    size-16
+                    flex
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-green-100
+                    text-green-600
+                  "
+                >
+
+                  <Check
+                    className="
+                      size-8
+                    "
+                  />
+
+                </div>
+
+
+
+                <h1
+                  className="
+                    mt-7
+                    text-3xl
+                    font-semibold
+                  "
+                >
+
+                  Payment Successful
+
+                </h1>
+
+
+
+                <p
+                  className="
+                    mt-3
+                    text-gray-500
+                  "
+                >
+
+                  Thank you for upgrading your Careerado account.
+
+                </p>
+
+
+              </div>
+
+
+            )
+
+          }
+
+
+
+
+
+
+
+          {
+            delayed && (
+
+
+              <div
+                className="
+                  flex
+                  flex-col
+                  items-center
+                "
+              >
+
+
+                <div
+                  className="
+                    size-16
+                    flex
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-yellow-100
+                    text-yellow-600
+                  "
+                >
+
+                  <LoaderCircle
+                    className="
+                      size-8
+                    "
+                  />
+
+                </div>
+
+
+
+                <h1
+                  className="
+                    mt-7
+                    text-2xl
+                    font-semibold
+                  "
+                >
+
+                  Confirmation Delayed
+
+                </h1>
+
+
+
+                <p
+                  className="
+                    mt-3
+                    text-gray-500
+                  "
+                >
+
+                  Your payment was received, but subscription activation is taking longer than expected.
+
+                </p>
+
+
+
+                <button
+
+                  onClick={() =>
+                    navigate(
+                      "/subscription",
+                    )
+                  }
+
+                  className="
+                    mt-6
+                    inline-flex
+                    items-center
+                    gap-2
+                    rounded-xl
+                    bg-blue-600
+                    px-5
+                    py-3
+                    text-white
+                    font-semibold
+                    hover:bg-blue-700
+                  "
+
+                >
+
+                  Continue
+
+                  <ArrowRight
+                    className="
+                      size-4
+                    "
+                  />
+
+                </button>
+
+
+              </div>
+
+
+            )
+
+          }
+
+
+
+
+        </section>
 
 
 
@@ -280,184 +717,301 @@ export default function SubscriptionSuccess() {
           subscription && (
 
 
-
-            <div
+            <section
               className="
-                mt-6
-                space-y-3
+                bg-white
+                border
+                rounded-2xl
+                shadow-sm
+                p-6
+                sm:p-8
               "
             >
 
 
+              <div
+                className="
+                  flex
+                  justify-between
+                  gap-4
+                "
+              >
 
-              <p>
+                <div>
 
-                Your subscription is active.
+                  <p
+                    className="
+                      text-xs
+                      uppercase
+                      tracking-wide
+                      text-blue-600
+                      font-semibold
+                    "
+                  >
 
-              </p>
+                    Confirmation details
 
-
-
-
-              <p>
-
-
-                Current Plan:
-
-                {" "}
-
-
-                <strong>
-
-                  {
-                    subscription.plan.name
-                  }
-
-                </strong>
+                  </p>
 
 
-              </p>
+                  <h2
+                    className="
+                      mt-2
+                      text-xl
+                      font-semibold
+                    "
+                  >
+
+                    Subscription Activated
+
+                  </h2>
 
 
-
-
-
-              <p>
-
-
-                Status:
-
-                {" "}
-
-
-                {
-                  subscription.status
-                }
-
-
-              </p>
+                </div>
 
 
 
+                <span
+                  className="
+                    rounded-full
+                    bg-green-50
+                    px-3
+                    py-1
+                    text-sm
+                    text-green-700
+                    font-semibold
+                  "
+                >
+
+                  {subscription.status}
+
+                </span>
 
 
-              {
-                subscription.expires_at && (
+              </div>
 
-                  <p>
 
-                    Renewal Date:
 
-                    {" "}
 
+
+
+
+              <div
+                className="
+                  mt-6
+                  grid
+                  gap-6
+                  sm:grid-cols-3
+                  border-t
+                  pt-6
+                "
+              >
+
+
+                <div>
+
+                  <p
+                    className="
+                      text-sm
+                      text-gray-500
+                    "
+                  >
+
+                    Plan
+
+                  </p>
+
+
+                  <p
+                    className="
+                      mt-1
+                      font-semibold
+                    "
+                  >
+
+                    {subscription.plan.name}
+
+                  </p>
+
+
+                </div>
+
+
+
+
+
+                <div>
+
+                  <p
+                    className="
+                      text-sm
+                      text-gray-500
+                    "
+                  >
+
+                    Status
+
+                  </p>
+
+
+                  <p
+                    className="
+                      mt-1
+                      font-semibold
+                    "
+                  >
+
+                    {subscription.status}
+
+                  </p>
+
+
+                </div>
+
+
+
+
+
+                <div>
+
+                  <p
+                    className="
+                      text-sm
+                      text-gray-500
+                    "
+                  >
+
+                    Renewal Date
+
+                  </p>
+
+
+                  <p
+                    className="
+                      mt-1
+                      font-semibold
+                    "
+                  >
 
                     {
+                      subscription.expires_at
+                      ?
                       new Date(
                         subscription.expires_at,
                       )
                       .toLocaleDateString()
+                      :
+                      "—"
                     }
-
 
                   </p>
 
-                )
-              }
+
+                </div>
+
+
+              </div>
 
 
 
 
 
-              <button
 
+
+
+              <div
                 className="
-                  border
-                  px-4
-                  py-2
-                  mt-4
-                  rounded
+                  mt-8
+                  flex
+                  flex-col
+                  gap-3
+                  sm:flex-row
                 "
-
-                onClick={() =>
-                  navigate(
-                    "/subscription",
-                  )
-                }
-
               >
 
-                Manage Subscription
-
-              </button>
 
 
+                <button
 
-            </div>
+                  onClick={() =>
+                    navigate(
+                      "/subscription",
+                    )
+                  }
+
+                  className="
+                    flex-1
+                    inline-flex
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    bg-blue-600
+                    px-5
+                    py-3
+                    text-white
+                    font-semibold
+                    hover:bg-blue-700
+                  "
+
+                >
+
+                  <CreditCard
+                    className="
+                      size-4
+                    "
+                  />
+
+                  Manage Subscription
 
 
-
-          )
-        }
-
-
-
-
-
-
-
-
-
-        {
-          !checking &&
-          !subscription && (
-
-
-
-            <div
-              className="
-                mt-6
-                space-y-4
-              "
-            >
-
-
-
-              <p>
-
-                Payment received, but subscription confirmation is taking longer than expected.
-
-              </p>
+                </button>
 
 
 
 
-              <button
 
-                className="
-                  border
-                  px-4
-                  py-2
-                  rounded
-                "
+                <button
+
+                  onClick={() =>
+                    navigate(
+                      "/dashboard",
+                    )
+                  }
+
+                  className="
+                    flex-1
+                    inline-flex
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    border
+                    px-5
+                    py-3
+                    font-semibold
+                    hover:bg-gray-50
+                  "
+
+                >
+
+                  Go To Dashboard
+
+                  <ArrowRight
+                    className="
+                      size-4
+                    "
+                  />
+
+                </button>
 
 
-                onClick={() =>
-                  navigate(
-                    "/subscription",
-                  )
-                }
 
-
-              >
-
-                Continue
-
-              </button>
+              </div>
 
 
 
-            </div>
-
+            </section>
 
 
           )
@@ -470,11 +1024,9 @@ export default function SubscriptionSuccess() {
       </div>
 
 
-
-    </main>
+    </PageContainer>
 
 
   );
-
 
 }
