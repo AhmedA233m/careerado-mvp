@@ -1,3 +1,7 @@
+import { CheckCircle2 } from "lucide-react";
+
+import Card from "../ui/Card";
+
 interface ProfileCompletionProps {
 
   profile: {
@@ -81,66 +85,60 @@ export default function ProfileCompletion(
 
   return (
 
-    <div
-      className="
-        border
-        rounded-xl
-        p-6
-        space-y-3
-      "
-    >
+    <Card hover={false}>
 
+      <div className="flex items-baseline justify-between gap-4">
 
-      <div
-        className="
-          flex
-          justify-between
-          font-bold
-        "
-      >
-
-        <span>
+        <h2 className="text-base font-semibold text-ink">
           Profile Completion
-        </span>
+        </h2>
 
-
-        <span>
+        <span className="font-display text-2xl font-semibold text-primary">
           {percentage}%
         </span>
 
       </div>
 
 
-
-
       <div
-        className="
-          w-full
-          h-3
-          bg-gray-200
-          rounded
-        "
+        role="progressbar"
+        aria-label="Profile completion"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentage}
+        className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-surface"
       >
 
         <div
-
-          className="
-            h-3
-            rounded
-            bg-blue-600
-            hover:bg-blue-700
-          "
-
+          className={`
+            h-full rounded-full
+            transition-[width] duration-500 motion-reduce:transition-none
+            ${percentage === 100 ? "bg-success" : "bg-primary"}
+          `}
           style={{
             width: `${percentage}%`,
           }}
-
         />
 
       </div>
 
 
-    </div>
+      <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+
+        {percentage === 100 && (
+          <CheckCircle2
+            className="h-4 w-4 text-success"
+            aria-hidden="true"
+          />
+        )}
+
+        {percentage === 100
+          ? "Your profile is complete."
+          : `${completed} of ${total} sections complete`}
+
+      </p>
+
+    </Card>
 
   );
 

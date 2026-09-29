@@ -34,6 +34,25 @@ export async function login(
 }
 
 
+export async function googleLogin(
+  token: string,
+  role: string,
+): Promise<TokenResponse> {
+
+  return apiRequest<TokenResponse>(
+    "/auth/google",
+    {
+      method: "POST",
+      body: {
+        token,
+        role,
+      },
+    },
+  );
+
+}
+
+
 export async function getCurrentUser(
   token: string,
 ): Promise<User> {

@@ -9,10 +9,12 @@ from app.models.base import Base, TimestampMixin
 class User(Base, TimestampMixin):
     __tablename__ = "users"
 
+
     id: Mapped[UUID] = mapped_column(
         primary_key=True,
         default=uuid4,
     )
+
 
     email: Mapped[str] = mapped_column(
         String(255),
@@ -21,20 +23,24 @@ class User(Base, TimestampMixin):
         nullable=False,
     )
 
-    password_hash: Mapped[str] = mapped_column(
+
+    password_hash: Mapped[str | None] = mapped_column(
         String(255),
-        nullable=False,
+        nullable=True,
     )
+
 
     name: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
     )
 
+
     role: Mapped[str] = mapped_column(
         String(50),
         nullable=False,
     )
+
 
     candidate_profile = relationship(
         "CandidateProfile",
@@ -42,6 +48,7 @@ class User(Base, TimestampMixin):
         uselist=False,
         cascade="all, delete-orphan",
     )
+
 
     company = relationship(
         "Company",

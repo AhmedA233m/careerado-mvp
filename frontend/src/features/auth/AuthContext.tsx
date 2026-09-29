@@ -10,6 +10,7 @@ import {
   getCurrentUser,
   login as loginRequest,
   register as registerRequest,
+  googleLogin as googleLoginRequest,
 } from "./api";
 
 import type {
@@ -33,6 +34,11 @@ interface AuthContextType {
 
   login: (
     payload: LoginPayload,
+  ) => Promise<User>;
+
+  googleLogin: (
+    token: string,
+    role: string,
   ) => Promise<User>;
 
   register: (
@@ -151,7 +157,6 @@ export function AuthProvider({
 
 
 
-
   async function register(
     payload: RegisterPayload,
   ): Promise<void> {
@@ -167,6 +172,47 @@ export function AuthProvider({
       password: payload.password,
     });
 
+  }
+
+
+
+
+
+async function googleLogin(
+    token: string,
+    role: string,
+  ): Promise<User> {
+
+
+    const response =
+      await googleLoginRequest(
+        token,
+        role,
+      );
+
+
+    setToken(
+      response.access_token,
+    );
+
+
+    setTokenState(
+      response.access_token,
+    );
+
+
+    const currentUser =
+      await getCurrentUser(
+        response.access_token,
+      );
+
+
+    setUser(
+      currentUser,
+    );
+
+
+    return currentUser;
   }
 
 
@@ -190,13 +236,14 @@ export function AuthProvider({
   return (
     <AuthContext.Provider
       value={{
-        user,
-        token,
-        isAuthenticated: !!user,
-        login,
-        register,
-        logout,
-        loading,
+          user,
+          token,
+          isAuthenticated: !!user,
+          login,
+          googleLogin,
+          register,
+          logout,
+          loading,
       }}
     >
 

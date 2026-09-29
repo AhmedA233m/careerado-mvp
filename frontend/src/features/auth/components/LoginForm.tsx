@@ -4,8 +4,11 @@ import {
 } from "react";
 
 import {
+  useLocation,
   useNavigate,
 } from "react-router-dom";
+
+import { AlertCircle } from "lucide-react";
 
 import { useAuth } from "../AuthContext";
 
@@ -20,6 +23,16 @@ export default function LoginForm() {
   const { login } = useAuth();
 
   const navigate = useNavigate();
+
+  const location = useLocation();
+
+  // Set by JobDetails when a logged-out visitor clicks "Apply now".
+  const from = (location.state as { from?: string } | null)?.from;
+
+  const redirectTo =
+    typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
+      ? from
+      : null;
 
   const [email, setEmail] =
     useState("");
@@ -48,6 +61,12 @@ export default function LoginForm() {
         email,
         password,
       });
+
+
+      if (user.role === "candidate" && redirectTo) {
+        navigate(redirectTo, { replace: true });
+        return;
+      }
 
 
       if (user.role === "candidate") {
@@ -84,18 +103,9 @@ export default function LoginForm() {
     >
 
 
-      <div>
+      <label className="block text-sm font-medium text-ink">
 
-        <label
-          className="
-            block
-            font-medium
-            mb-2
-          "
-        >
-          Email
-        </label>
-
+        Email
 
         <input
 
@@ -114,35 +124,24 @@ export default function LoginForm() {
           placeholder="you@example.com"
 
           className="
-            w-full
-            border
-            rounded-lg
-            px-4
-            py-3
-            focus:outline-none
-            focus:ring-2
-            focus:ring-red-500
+            mt-2 w-full rounded-xl
+            border border-border bg-white
+            px-4 py-3 text-ink
+            placeholder:text-muted/60
+            outline-none transition
+            focus:border-primary focus:ring-2 focus:ring-primary-light
           "
 
         />
 
-      </div>
+      </label>
 
 
 
 
-      <div>
+      <label className="block text-sm font-medium text-ink">
 
-        <label
-          className="
-            block
-            font-medium
-            mb-2
-          "
-        >
-          Password
-        </label>
-
+        Password
 
         <input
 
@@ -161,19 +160,17 @@ export default function LoginForm() {
           placeholder="Enter your password"
 
           className="
-            w-full
-            border
-            rounded-lg
-            px-4
-            py-3
-            focus:outline-none
-            focus:ring-2
-            focus:ring-red-500
+            mt-2 w-full rounded-xl
+            border border-border bg-white
+            px-4 py-3 text-ink
+            placeholder:text-muted/60
+            outline-none transition
+            focus:border-primary focus:ring-2 focus:ring-primary-light
           "
 
         />
 
-      </div>
+      </label>
 
 
 
@@ -182,14 +179,23 @@ export default function LoginForm() {
       {
         error && (
 
-          <p
+          <div
+            role="alert"
             className="
-              text-red-600
-              text-sm
+              flex items-start gap-2.5
+              rounded-xl border border-danger-bg bg-danger-bg
+              px-4 py-3 text-sm text-danger
             "
           >
-            {error}
-          </p>
+
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0"
+              aria-hidden="true"
+            />
+
+            <span>{error}</span>
+
+          </div>
 
         )
       }
@@ -202,7 +208,8 @@ export default function LoginForm() {
       <Button
         type="submit"
         disabled={loading}
-        className="w-full"
+        loading={loading}
+        className="w-full py-3"
       >
 
         {

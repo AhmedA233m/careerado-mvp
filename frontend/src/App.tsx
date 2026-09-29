@@ -1,15 +1,9 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-} from "react-router-dom";
-
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import { useAuth } from "./features/auth/AuthContext";
 
 import Navbar from "./components/layout/Navbar";
 import PublicNavbar from "./components/layout/PublicNavbar";
-
 
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
@@ -30,36 +24,18 @@ import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import SubscriptionCancel from "./pages/SubscriptionCancel";
 import SubscriptionDashboard from "./pages/SubscriptionDashboard";
 
-
 import ProtectedRoute from "./features/auth/components/ProtectedRoute";
 
-
+// Routes that build their own full-screen layout and should never
+// get the global Navbar/PublicNavbar on top of it.
+const NO_NAVBAR_ROUTES = ["/login", "/register"];
 
 function AppRoutes() {
-
   return (
-
     <Routes>
-
-
-      <Route
-        path="/"
-        element={<LandingPage />}
-      />
-
-
-      <Route
-        path="/login"
-        element={<Login />}
-      />
-
-
-      <Route
-        path="/register"
-        element={<Register />}
-      />
-
-
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
       <Route
         path="/candidate/dashboard"
@@ -70,8 +46,6 @@ function AppRoutes() {
         }
       />
 
-
-
       <Route
         path="/employer/dashboard"
         element={
@@ -80,7 +54,6 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
 
       <Route
         path="/candidate/profile"
@@ -91,46 +64,20 @@ function AppRoutes() {
         }
       />
 
-
-
-      <Route
-        path="/jobs"
-        element={<Jobs />}
-      />
-
-
-
-      <Route
-        path="/jobs/:id"
-        element={<JobDetails />}
-      />
-
-
-
-      <Route
-        path="/pricing"
-        element={<Pricing />}
-      />
-
-
+      <Route path="/jobs" element={<Jobs />} />
+      <Route path="/jobs/:id" element={<JobDetails />} />
+      <Route path="/pricing" element={<Pricing />} />
 
       <Route
         path="/subscription/success"
         element={
           <ProtectedRoute role="employer">
-            <SubscriptionSuccess /> 
+            <SubscriptionSuccess />
           </ProtectedRoute>
         }
       />
 
-
-
-      <Route
-        path="/subscription/cancel"
-        element={<SubscriptionCancel />}
-      />
-
-
+      <Route path="/subscription/cancel" element={<SubscriptionCancel />} />
 
       <Route
         path="/subscription"
@@ -141,8 +88,6 @@ function AppRoutes() {
         }
       />
 
-
-
       <Route
         path="/candidate/applications"
         element={
@@ -152,7 +97,6 @@ function AppRoutes() {
         }
       />
 
-
       <Route
         path="/employer/company"
         element={
@@ -161,7 +105,6 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
 
       <Route
         path="/employer/jobs"
@@ -181,7 +124,6 @@ function AppRoutes() {
         }
       />
 
-
       <Route
         path="/employer/jobs/:id/edit"
         element={
@@ -190,7 +132,6 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
 
       <Route
         path="/employer/applications"
@@ -201,7 +142,6 @@ function AppRoutes() {
         }
       />
 
-
       <Route
         path="/employer/applications/:id"
         element={
@@ -211,70 +151,32 @@ function AppRoutes() {
         }
       />
 
-
-      <Route
-        path="*"
-        element={
-          <LandingPage />
-        }
-      />
-
-
-
-
+      <Route path="*" element={<LandingPage />} />
     </Routes>
-
   );
-
 }
-
-
 
 function AppLayout() {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
 
-  const {
-    isAuthenticated,
-  } = useAuth();
-
-
+  const hideNavbar = NO_NAVBAR_ROUTES.includes(location.pathname);
 
   return (
-
     <>
-
-      {
-        isAuthenticated
-          ?
-          <Navbar />
-          :
-          <PublicNavbar />
-      }
-
+      {!hideNavbar && (isAuthenticated ? <Navbar /> : <PublicNavbar />)}
 
       <AppRoutes />
-
-
     </>
-
   );
-
 }
-
-
 
 function App() {
-
   return (
-
     <BrowserRouter>
-
       <AppLayout />
-
     </BrowserRouter>
-
   );
-
 }
-
 
 export default App;

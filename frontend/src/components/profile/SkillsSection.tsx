@@ -1,3 +1,8 @@
+import { Plus, X } from "lucide-react";
+
+import ProfileSection from "./ProfileSection";
+import Button from "../ui/Button";
+
 import type {
   Skill,
 } from "../../features/candidateDetails/types";
@@ -36,82 +41,65 @@ export default function SkillsSection(
 
   return (
 
-    <section
-      className="
-        border
-        rounded
-        p-6
-        space-y-3
-      "
-    >
-
-
-      <h2
-        className="
-          font-bold
-          text-xl
-        "
-      >
-        Skills
-      </h2>
-
-
+    <ProfileSection title="Skills">
 
 
       {
         skills.length === 0 ? (
 
-          <p className="text-gray-500">
+          <p className="rounded-xl border border-dashed border-border bg-surface px-4 py-6 text-center text-sm text-muted">
             No skills added yet.
           </p>
 
         ) : (
 
-          skills.map(
-            (skill) => (
+          <div className="flex flex-wrap gap-2">
 
-              <div
-                key={skill.id}
-                className="
-                  flex
-                  justify-between
-                  items-center
-                  border-b
-                  py-2
-                "
-              >
+            {
+              skills.map(
+                (skill) => (
 
+                  <span
+                    key={skill.id}
+                    className="
+                      inline-flex items-center gap-1
+                      rounded-full bg-primary-light
+                      py-1 pl-3.5 pr-1.5
+                      text-sm font-medium text-primary
+                    "
+                  >
 
-                <span>
-                  {skill.name}
-                </span>
-
+                    {skill.name}
 
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    onDeleteSkill(
-                      skill.id,
-                    )
-                  }
-                  className="
-                    border
-                    px-3
-                    py-1
-                    rounded
-                  "
-                >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onDeleteSkill(
+                          skill.id,
+                        )
+                      }
+                      className="
+                        rounded-full p-1
+                        text-primary/70 outline-none transition
+                        hover:bg-white hover:text-danger
+                        focus:ring-2 focus:ring-primary
+                      "
+                      aria-label={`Delete skill ${skill.name}`}
+                      title="Delete"
+                    >
 
-                  Delete
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
 
-                </button>
+                    </button>
 
+                  </span>
 
-              </div>
+                )
+              )
+            }
 
-            )
-          )
+          </div>
 
         )
       }
@@ -122,53 +110,51 @@ export default function SkillsSection(
 
 
 
-      <input
+      <div className="flex gap-2">
 
-        value={skillName}
+        <input
 
-        onChange={(e) =>
-          setSkillName(
-            e.target.value,
-          )
-        }
+          value={skillName}
 
-        placeholder="Skill name"
+          onChange={(e) =>
+            setSkillName(
+              e.target.value,
+            )
+          }
 
-        className="
-          border
-          rounded
-          p-2
-          w-full
-        "
+          placeholder="Skill name"
 
-      />
+          aria-label="Skill name"
+
+          className="
+            min-w-0 flex-1 rounded-xl
+            border border-border bg-white
+            px-3.5 py-2.5 text-sm text-ink
+            placeholder:text-muted/60
+            outline-none transition
+            focus:border-primary focus:ring-2 focus:ring-primary-light
+          "
+
+        />
 
 
+        <Button
+          type="button"
+          onClick={onAddSkill}
+          className="shrink-0"
+        >
 
+          <Plus className="h-4 w-4" aria-hidden="true" />
 
+          Add Skill
 
-      <button
+        </Button>
 
-        type="button"
-
-        onClick={onAddSkill}
-
-        className="
-          border
-          px-4
-          py-2
-          rounded
-        "
-
-      >
-
-        Add Skill
-
-      </button>
+      </div>
 
 
 
-    </section>
+    </ProfileSection>
 
   );
 

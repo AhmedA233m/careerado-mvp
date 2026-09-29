@@ -2,6 +2,10 @@ import type {
   ChangeEvent,
 } from "react";
 
+import { ExternalLink, FileText, Loader2 } from "lucide-react";
+
+import ProfileSection from "./ProfileSection";
+
 
 
 interface ResumeSectionProps {
@@ -38,49 +42,35 @@ export default function ResumeSection(
 
   return (
 
-    <section
-      className="
-        border
-        rounded
-        p-6
-        space-y-3
-      "
-    >
-
-
-      <h2
-        className="
-          font-bold
-          text-xl
-        "
-      >
-        Resume
-      </h2>
-
-
-
+    <ProfileSection title="Resume">
 
 
       {
         resumeUrl ? (
 
-            <a
+          <a
             href={resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="
-                text-blue-600
-                underline
+              inline-flex items-center gap-2
+              rounded-xl bg-primary-light px-4 py-2.5
+              text-sm font-semibold text-primary
+              outline-none transition
+              hover:bg-primary-light/70
+              focus:ring-2 focus:ring-primary-light
             "
-            >
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
             View Current Resume
-            </a>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
 
         ) : (
 
-            <p>
+          <p className="text-sm text-muted">
             No resume uploaded yet.
-            </p>
+          </p>
 
         )
       }
@@ -101,10 +91,18 @@ export default function ResumeSection(
 
         onChange={onUpload}
 
+        aria-label="Upload resume"
+
         className="
-          border
-          p-2
-          w-full
+          w-full rounded-xl
+          border border-dashed border-border bg-surface
+          p-3 text-sm text-muted
+          outline-none transition
+          focus:border-primary focus:ring-2 focus:ring-primary-light
+          file:mr-4 file:cursor-pointer file:rounded-lg file:border-0
+          file:bg-primary-light file:px-4 file:py-2
+          file:text-sm file:font-semibold file:text-primary
+          hover:file:bg-primary-light/70
         "
 
       />
@@ -116,7 +114,12 @@ export default function ResumeSection(
       {
         uploading && (
 
-          <p>
+          <p
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 text-sm font-medium text-muted"
+          >
+            <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
             Uploading resume...
           </p>
 
@@ -126,7 +129,7 @@ export default function ResumeSection(
 
 
 
-    </section>
+    </ProfileSection>
 
   );
 
